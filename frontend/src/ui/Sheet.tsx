@@ -1,7 +1,13 @@
 import { createEffect, createSignal } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
-type Props = { open: boolean; onclose: () => void; label: string; children: JSX.Element; anchor?: HTMLElement }
+type Props = {
+  open: boolean
+  onclose: () => void
+  label: string
+  children: JSX.Element
+  anchor?: HTMLElement
+}
 
 export default function Sheet(props: Props) {
   let dialog!: HTMLDialogElement
@@ -59,13 +65,20 @@ export default function Sheet(props: Props) {
           const left = r.left + r.width / 2 < w / 2
           panel.style.setProperty("--sheet-top", `${r.bottom + 8}px`)
           panel.style.setProperty("--sheet-left", left ? `${r.left}px` : "auto")
-          panel.style.setProperty("--sheet-right", left ? "auto" : `${w - r.right}px`)
-          panel.style.setProperty("--sheet-origin", left ? "top left" : "top right")
+          panel.style.setProperty(
+            "--sheet-right",
+            left ? "auto" : `${w - r.right}px`,
+          )
+          panel.style.setProperty(
+            "--sheet-origin",
+            left ? "top left" : "top right",
+          )
         }
         dialog.getBoundingClientRect()
         setShown(true)
         queueMicrotask(() => {
-          if (props.open && !panel.contains(document.activeElement)) panel.focus({ preventScroll: true })
+          if (props.open && !panel.contains(document.activeElement))
+            panel.focus({ preventScroll: true })
         })
         return
       }
@@ -93,7 +106,12 @@ export default function Sheet(props: Props) {
       onCancel={onCancel}
       onClose={onNativeClose}
     >
-      <div class="sheet-scrim" ref={(el) => (scrim = el)} onClick={() => props.onclose()} aria-hidden="true"></div>
+      <div
+        class="sheet-scrim"
+        ref={(el) => (scrim = el)}
+        onClick={() => props.onclose()}
+        aria-hidden="true"
+      ></div>
       <div class="sheet" ref={(el) => (panel = el)} tabindex="-1">
         <div
           class="sheet-grab"

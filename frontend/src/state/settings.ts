@@ -1,6 +1,13 @@
 /** Theme. Not sync domain (the server never sees it), so it stays out of the
  *  session. */
-import { createEffect, createMemo, createRoot, createStore, flush, snapshot } from "solid-js"
+import {
+  createEffect,
+  createMemo,
+  createRoot,
+  createStore,
+  flush,
+  snapshot,
+} from "solid-js"
 import { mediaQuery } from "./media"
 import { css, inkFor, type Rgb } from "./color"
 
@@ -86,16 +93,24 @@ function readCustom(): CustomPalette {
     chroma: 0.14,
     tint: 5,
     k: 1.3,
-    exact: { light: { accent: null, page: null }, dark: { accent: null, page: null } },
+    exact: {
+      light: { accent: null, page: null },
+      dark: { accent: null, page: null },
+    },
   }
   try {
     const v = JSON.parse(localStorage.getItem(CUSTOM_KEY) ?? "{}")
-    const num = (x: unknown, d: number) => (Number.isFinite(x) ? (x as number) : d)
+    const num = (x: unknown, d: number) =>
+      Number.isFinite(x) ? (x as number) : d
     const rgb = (x: unknown): Rgb | null =>
-      Array.isArray(x) && x.length === 3 && x.every((n) => Number.isInteger(n) && n >= 0 && n <= 255)
+      Array.isArray(x) &&
+      x.length === 3 &&
+      x.every((n) => Number.isInteger(n) && n >= 0 && n <= 255)
         ? (x as Rgb)
         : null
-    const slots = (x: { accent?: unknown; page?: unknown } | undefined): ExactColours => ({
+    const slots = (
+      x: { accent?: unknown; page?: unknown } | undefined,
+    ): ExactColours => ({
       accent: rgb(x?.accent),
       page: rgb(x?.page),
     })
@@ -122,7 +137,11 @@ export const [settings, setSettings] = createStore({
 /** The theme actually painted. */
 export const theme = createRoot(() => {
   const theme = createMemo<Theme>(() =>
-    settings.themeMode === "system" ? (prefersLight() ? "light" : "dark") : settings.themeMode,
+    settings.themeMode === "system"
+      ? prefersLight()
+        ? "light"
+        : "dark"
+      : settings.themeMode,
   )
   const root = document.documentElement
   createEffect(theme, (t) => root.setAttribute("data-theme", t))
@@ -136,7 +155,10 @@ export const theme = createRoot(() => {
       const { light, dark } = c.exact
       // palettes.css prefers the exact colours over the derived ones when they're set.
       return [
-        ...(["hue", "chroma", "tint", "k"] as const).map((k) => [`--custom-${k}`, String(c[k])]),
+        ...(["hue", "chroma", "tint", "k"] as const).map((k) => [
+          `--custom-${k}`,
+          String(c[k]),
+        ]),
         ["--custom-accent", light.accent && css(light.accent)],
         ["--custom-accent-d", dark.accent && css(dark.accent)],
         ["--custom-ink", light.accent && inkFor(light.accent)],

@@ -3,8 +3,10 @@ export type Rgb = [number, number, number]
 
 // Constants: sRGB transfer (IEC 61966-2-1), OKLab matrices (Ottosson 2020), WCAG 2 luminance and contrast.
 
-const toLin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
-const toSrgb = (c: number) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)
+const toLin = (c: number) =>
+  c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+const toSrgb = (c: number) =>
+  c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055
 
 export function rgbToOklch([R, G, B]: Rgb) {
   const [r, g, b] = [R, G, B].map((v) => toLin(v / 255))
@@ -13,7 +15,10 @@ export function rgbToOklch([R, G, B]: Rgb) {
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
   const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s
   const Bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
-  return { c: Math.hypot(A, Bb), h: ((Math.atan2(Bb, A) * 180) / Math.PI + 360) % 360 }
+  return {
+    c: Math.hypot(A, Bb),
+    h: ((Math.atan2(Bb, A) * 180) / Math.PI + 360) % 360,
+  }
 }
 
 export function oklchToRgb(L: number, C: number, H: number): Rgb {
@@ -46,4 +51,8 @@ export const css = ([r, g, b]: Rgb) => `rgb(${r} ${g} ${b})`
  *  index.html repeats this for first paint. */
 const DARK_INK: Rgb = [24, 16, 18]
 export const inkFor = (bg: Rgb) =>
-  css(contrast(bg, [255, 255, 255]) >= contrast(bg, DARK_INK) ? [255, 255, 255] : DARK_INK)
+  css(
+    contrast(bg, [255, 255, 255]) >= contrast(bg, DARK_INK)
+      ? [255, 255, 255]
+      : DARK_INK,
+  )

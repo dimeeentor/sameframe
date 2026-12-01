@@ -45,8 +45,15 @@ export default function Panel(props: { api?: (api: PanelApi) => void }) {
         >
           <Icon name="plus" stroke={2.2} />
         </button>
-        <Sheet open={addOpen()} onclose={() => setAddOpen(false)} label="Add a video">
-          <UrlBar inputRef={(el) => (urlInput = el)} ondone={() => setAddOpen(false)} />
+        <Sheet
+          open={addOpen()}
+          onclose={() => setAddOpen(false)}
+          label="Add a video"
+        >
+          <UrlBar
+            inputRef={(el) => (urlInput = el)}
+            ondone={() => setAddOpen(false)}
+          />
         </Sheet>
       </Show>
     </>

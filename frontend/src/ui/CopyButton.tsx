@@ -28,7 +28,11 @@ export default function CopyButton(props: {
   return (
     <>
       <button
-        class={["btn", props.variant ?? "primary", { block: props.block, copied: copied() }]}
+        class={[
+          "btn",
+          props.variant ?? "primary",
+          { block: props.block, copied: copied() },
+        ]}
         type="button"
         title={props.title}
         onClick={copy}

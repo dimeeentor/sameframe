@@ -69,7 +69,9 @@ export function chooseResume(cont: boolean) {
   })
 }
 
-export const [notFoundCode, setNotFoundCode] = createSignal<RoomCode | null>(null)
+export const [notFoundCode, setNotFoundCode] = createSignal<RoomCode | null>(
+  null,
+)
 
 async function ensureRoomCode(): Promise<RoomCode | null> {
   const existing = getRoomFromUrl()

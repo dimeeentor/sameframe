@@ -39,7 +39,10 @@ export default function RoomTools() {
 
   return (
     <div class="room-tools">
-      <div class={["join-field", { error: joinError() }]} ref={(el) => (field = el)}>
+      <div
+        class={["join-field", { error: joinError() }]}
+        ref={(el) => (field = el)}
+      >
         <input
           class="join-input"
           placeholder="Room code"
@@ -56,7 +59,11 @@ export default function RoomTools() {
           }}
           onKeyDown={(e) => e.key === "Enter" && doJoin()}
         />
-        <button class={["join-go", { ready: ready() }]} type="button" onClick={doJoin}>
+        <button
+          class={["join-go", { ready: ready() }]}
+          type="button"
+          onClick={doJoin}
+        >
           Join
         </button>
       </div>
@@ -65,7 +72,12 @@ export default function RoomTools() {
           {joinMsg()}
         </p>
       </Show>
-      <button class="btn subtle block" type="button" disabled={creating()} onClick={doCreate}>
+      <button
+        class="btn subtle block"
+        type="button"
+        disabled={creating()}
+        onClick={doCreate}
+      >
         <Icon name="plus" stroke={2} />
         {createFailed() ? "Couldn't create, try again" : "New room"}
       </button>

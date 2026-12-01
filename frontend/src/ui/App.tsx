@@ -53,7 +53,9 @@ export default function App() {
       <Header />
       <main
         class={["main", { centered: !!notFoundCode() }]}
-        style={{ "--stage-h": stageHeight() ? `${stageHeight()}px` : undefined }}
+        style={{
+          "--stage-h": stageHeight() ? `${stageHeight()}px` : undefined,
+        }}
       >
         <Switch
           fallback={
@@ -67,9 +69,14 @@ export default function App() {
             <div class="kicked">
               <h2 class="kicked-title">Room not found</h2>
               <p class="kicked-note">
-                There's no room {notFoundCode()}. It may have expired, or the code is mistyped.
+                There's no room {notFoundCode()}. It may have expired, or the
+                code is mistyped.
               </p>
-              <button class="btn primary large" type="button" onClick={() => session.createNewRoom()}>
+              <button
+                class="btn primary large"
+                type="button"
+                onClick={() => session.createNewRoom()}
+              >
                 New room
               </button>
             </div>
@@ -77,8 +84,14 @@ export default function App() {
           <Match when={view.kicked}>
             <div class="kicked">
               <h2 class="kicked-title">You left the room</h2>
-              <p class="kicked-note">The video stopped so this device can sleep.</p>
-              <button class="btn primary large" type="button" onClick={() => session.rejoin()}>
+              <p class="kicked-note">
+                The video stopped so this device can sleep.
+              </p>
+              <button
+                class="btn primary large"
+                type="button"
+                onClick={() => session.rejoin()}
+              >
                 Rejoin
               </button>
             </div>

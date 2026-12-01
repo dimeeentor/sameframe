@@ -43,13 +43,34 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --bg: light-dark(oklch(var(--bg-l) var(--bg-c) var(--tint)), oklch(var(--bg-dl) var(--bg-dc) var(--tint)));
-  --surface: light-dark(oklch(0.988 calc(0.004 * var(--tint-k)) var(--tint)), oklch(0.2 calc(0.006 * var(--tint-k)) var(--tint)));
-  --surface-2: light-dark(oklch(0.925 calc(0.01 * var(--tint-k)) var(--tint)), oklch(0.238 calc(0.008 * var(--tint-k)) var(--tint)));
-  --surface-3: light-dark(oklch(0.885 calc(0.013 * var(--tint-k)) var(--tint)), oklch(0.285 calc(0.01 * var(--tint-k)) var(--tint)));
-  --ink: light-dark(oklch(0.2 calc(0.008 * var(--tint-k)) var(--tint)), oklch(0.96 calc(0.008 * var(--tint-k)) var(--tint)));
-  --ink-2: light-dark(oklch(0.36 calc(0.014 * var(--tint-k)) var(--tint)), oklch(0.83 calc(0.014 * var(--tint-k)) var(--tint)));
-  --muted: light-dark(oklch(0.5 calc(0.017 * var(--tint-k)) var(--tint)), oklch(0.66 calc(0.017 * var(--tint-k)) var(--tint)));
+  --bg: light-dark(
+    oklch(var(--bg-l) var(--bg-c) var(--tint)),
+    oklch(var(--bg-dl) var(--bg-dc) var(--tint))
+  );
+  --surface: light-dark(
+    oklch(0.988 calc(0.004 * var(--tint-k)) var(--tint)),
+    oklch(0.2 calc(0.006 * var(--tint-k)) var(--tint))
+  );
+  --surface-2: light-dark(
+    oklch(0.925 calc(0.01 * var(--tint-k)) var(--tint)),
+    oklch(0.238 calc(0.008 * var(--tint-k)) var(--tint))
+  );
+  --surface-3: light-dark(
+    oklch(0.885 calc(0.013 * var(--tint-k)) var(--tint)),
+    oklch(0.285 calc(0.01 * var(--tint-k)) var(--tint))
+  );
+  --ink: light-dark(
+    oklch(0.2 calc(0.008 * var(--tint-k)) var(--tint)),
+    oklch(0.96 calc(0.008 * var(--tint-k)) var(--tint))
+  );
+  --ink-2: light-dark(
+    oklch(0.36 calc(0.014 * var(--tint-k)) var(--tint)),
+    oklch(0.83 calc(0.014 * var(--tint-k)) var(--tint))
+  );
+  --muted: light-dark(
+    oklch(0.5 calc(0.017 * var(--tint-k)) var(--tint)),
+    oklch(0.66 calc(0.017 * var(--tint-k)) var(--tint))
+  );
   --line: light-dark(
     oklch(0.296 calc(0.04 * var(--tint-k)) var(--tint) / 0.12),
     oklch(0.962 calc(0.02 * var(--tint-k)) var(--tint) / 0.09)
@@ -59,7 +80,10 @@
     oklch(0.962 calc(0.02 * var(--tint-k)) var(--tint) / 0.17)
   );
 
-  --accent: light-dark(oklch(var(--accent-l) var(--chroma) var(--hue)), oklch(var(--accent-dl) calc(var(--chroma) * 0.825) var(--hue)));
+  --accent: light-dark(
+    oklch(var(--accent-l) var(--chroma) var(--hue)),
+    oklch(var(--accent-dl) calc(var(--chroma) * 0.825) var(--hue))
+  );
   --accent-hover: light-dark(
     color-mix(in oklch, var(--accent), black 8%),
     color-mix(in oklch, var(--accent), white 14%)
@@ -76,7 +100,9 @@
   --screen: oklch(0.123 calc(0.005 * var(--tinted)) var(--tint));
   --screen-ink: oklch(0.951 calc(0.01 * var(--tinted)) var(--tint));
   --screen-flare: oklch(0.953 calc(0.03 * var(--tinted)) var(--tint));
-  --screen-accent: oklch(var(--accent-dl) calc(var(--chroma) * 0.825) var(--hue));
+  --screen-accent: oklch(
+    var(--accent-dl) calc(var(--chroma) * 0.825) var(--hue)
+  );
   --screen-accent-ink: oklch(0.162 calc(0.036 * var(--tinted)) var(--hue));
   --scrim: oklch(0.131 calc(0.012 * var(--tinted)) var(--tint));
 
@@ -89,7 +115,8 @@
     0 10px 24px -8px oklch(0.229 calc(0.035 * var(--tinted)) var(--tint) / 0.14);
   --shadow-lg:
     0 4px 8px oklch(0.229 calc(0.035 * var(--tinted)) var(--tint) / 0.05),
-    0 30px 60px -20px oklch(0.229 calc(0.035 * var(--tinted)) var(--tint) / 0.28);
+    0 30px 60px -20px
+      oklch(0.229 calc(0.035 * var(--tinted)) var(--tint) / 0.28);
 
   --grain-opacity: 0.09;
   --glow-opacity: 0.5;

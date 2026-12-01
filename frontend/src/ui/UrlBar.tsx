@@ -4,7 +4,10 @@ import { parseVideoId, thumb, type VideoId } from "../app/domain"
 import Icon from "./Icon"
 import { shake } from "./motion"
 
-export default function UrlBar(props: { ondone?: () => void; inputRef?: (el: HTMLInputElement) => void }) {
+export default function UrlBar(props: {
+  ondone?: () => void
+  inputRef?: (el: HTMLInputElement) => void
+}) {
   const [value, setValue] = createSignal("")
   const [invalid, setInvalid] = createSignal(false)
   const [focused, setFocused] = createSignal(false)
@@ -36,14 +39,24 @@ export default function UrlBar(props: { ondone?: () => void; inputRef?: (el: HTM
   const addToQueue = () => submit((id) => session.addToQueue(id))
 
   return (
-    <div class={["composer", { invalid: invalid(), "has-preview": !!preview() }]} ref={(el) => (root = el)}>
+    <div
+      class={["composer", { invalid: invalid(), "has-preview": !!preview() }]}
+      ref={(el) => (root = el)}
+    >
       <div class="composer-field">
         <span class="composer-lead" aria-hidden="true">
           <span class="composer-glyph">
             <Icon name="link" />
           </span>
           <Show when={candidate()}>
-            {(c) => <img class="composer-thumb" src={thumb(c())} alt="" onLoad={() => setLoadedThumb(candidate())} />}
+            {(c) => (
+              <img
+                class="composer-thumb"
+                src={thumb(c())}
+                alt=""
+                onLoad={() => setLoadedThumb(candidate())}
+              />
+            )}
           </Show>
         </span>
         <input
@@ -76,7 +89,12 @@ export default function UrlBar(props: { ondone?: () => void; inputRef?: (el: HTM
           Queue
         </button>
         <button class="btn primary" type="button" onClick={playNow}>
-          <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
             <path d="M7.5 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8a.8.8 0 0 0-1.2.7Z" />
           </svg>
           Play now

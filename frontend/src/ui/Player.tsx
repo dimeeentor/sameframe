@@ -21,13 +21,19 @@ export default function Player(props: { onheight?: (px: number) => void }) {
   })
 
   return (
-    <div class={["stage", { playing: view.isPlaying && !!view.videoId }]} ref={(el) => (stage = el)}>
+    <div
+      class={["stage", { playing: view.isPlaying && !!view.videoId }]}
+      ref={(el) => (stage = el)}
+    >
       <div class="frame">
         <div class={["player-wrap", { dimmed: !view.joined }]}>
           <div ref={(el) => session.attachPlayer(el)} id="player"></div>
 
           {/* one persistent placeholder so the leader keeps sweeping while only the copy swaps */}
-          <Transition enter={(el) => fade(el, { duration: 200 })} exit={(el) => fade(el, { duration: 260, out: true })}>
+          <Transition
+            enter={(el) => fade(el, { duration: 200 })}
+            exit={(el) => fade(el, { duration: 260, out: true })}
+          >
             <Show when={!view.joined || !view.videoId}>
               <div class="placeholder">
                 <div class="leader" aria-hidden="true">
@@ -36,18 +42,33 @@ export default function Player(props: { onheight?: (px: number) => void }) {
                   <span class="leader-ring inner"></span>
                   <span class="leader-cross"></span>
                 </div>
-                <div class="placeholder-inner" ref={replayOn(() => (resumeCode() ? "resume" : view.joined), swap)}>
+                <div
+                  class="placeholder-inner"
+                  ref={replayOn(
+                    () => (resumeCode() ? "resume" : view.joined),
+                    swap,
+                  )}
+                >
                   <Switch>
                     <Match when={resumeCode()}>
                       <h2>Pick up where you left off?</h2>
                       <p>
-                        Room <span class="resume-code">{resumeCode()}</span> is still open.
+                        Room <span class="resume-code">{resumeCode()}</span> is
+                        still open.
                       </p>
                       <div class="resume-actions">
-                        <button class="btn primary large" type="button" onClick={() => chooseResume(true)}>
+                        <button
+                          class="btn primary large"
+                          type="button"
+                          onClick={() => chooseResume(true)}
+                        >
                           Continue
                         </button>
-                        <button class="btn subtle large" type="button" onClick={() => chooseResume(false)}>
+                        <button
+                          class="btn subtle large"
+                          type="button"
+                          onClick={() => chooseResume(false)}
+                        >
                           Start fresh
                         </button>
                       </div>
@@ -55,7 +76,11 @@ export default function Player(props: { onheight?: (px: number) => void }) {
                     <Match when={!view.joined}>
                       <h2>Watch together</h2>
                       <p>{gateHint()}</p>
-                      <button class="btn primary large" type="button" onClick={() => session.join()}>
+                      <button
+                        class="btn primary large"
+                        type="button"
+                        onClick={() => session.join()}
+                      >
                         Join room
                       </button>
                     </Match>
@@ -71,12 +96,21 @@ export default function Player(props: { onheight?: (px: number) => void }) {
         </div>
       </div>
 
-      <Transition enter={(el) => fade(el, { duration: 160 })} exit={(el) => fade(el, { duration: 160, out: true })}>
+      <Transition
+        enter={(el) => fade(el, { duration: 160 })}
+        exit={(el) => fade(el, { duration: 160, out: true })}
+      >
         <Show when={view.videoId}>
           {(id) => (
             <div class="now">
-              <span class="now-state" title={view.isPlaying ? "Playing" : "Paused"}>
-                <Show when={view.isPlaying} fallback={<Icon name="pause" stroke={2.4} />}>
+              <span
+                class="now-state"
+                title={view.isPlaying ? "Playing" : "Paused"}
+              >
+                <Show
+                  when={view.isPlaying}
+                  fallback={<Icon name="pause" stroke={2.4} />}
+                >
                   <span class="bars" aria-hidden="true">
                     <i></i>
                     <i></i>
@@ -91,7 +125,10 @@ export default function Player(props: { onheight?: (px: number) => void }) {
                 </span>
               </span>
               <Show when={view.queueIndex >= 0}>
-                <span class="now-pos" aria-label={`Video ${view.queueIndex + 1} of ${view.queue.length}`}>
+                <span
+                  class="now-pos"
+                  aria-label={`Video ${view.queueIndex + 1} of ${view.queue.length}`}
+                >
                   {pad(view.queueIndex + 1)}
                   <i>/</i>
                   {pad(view.queue.length)}

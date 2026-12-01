@@ -8,7 +8,9 @@ import { collapse, fade, rise } from "./motion"
 export default function QueueList() {
   const [holding, setHolding] = createSignal(false)
   // the list fades out after a clear, so keep showing the rows it had
-  const rows = createMemo<readonly VideoId[]>((prev) => (view.queue.length ? [...view.queue] : (prev ?? [])))
+  const rows = createMemo<readonly VideoId[]>((prev) =>
+    view.queue.length ? [...view.queue] : (prev ?? []),
+  )
 
   const release = () => setHolding(false)
 
@@ -42,7 +44,11 @@ export default function QueueList() {
             onBlur={release}
           >
             <span class="hold-label">Hold to clear</span>
-            <span class="hold-fill" aria-hidden="true" onTransitionEnd={onFillEnd}>
+            <span
+              class="hold-fill"
+              aria-hidden="true"
+              onTransitionEnd={onFillEnd}
+            >
               Hold to clear
             </span>
           </button>
@@ -68,7 +74,10 @@ export default function QueueList() {
         <Transition exit={(el) => fade(el, { duration: 150, out: true })}>
           <Show when={view.queue.length > 0}>
             <ol class="queue-list">
-              <TransitionGroup enter={(el) => rise(el, { y: 10 })} exit={collapse}>
+              <TransitionGroup
+                enter={(el) => rise(el, { y: 10 })}
+                exit={collapse}
+              >
                 <For each={rows()}>
                   {(id, i) => (
                     <QueueRow

@@ -134,10 +134,19 @@
    * when set. Same fallbacks as there. */
   --accent: light-dark(
     var(--custom-accent, oklch(var(--accent-l) var(--chroma) var(--hue))),
-    var(--custom-accent-d, oklch(var(--accent-dl) calc(var(--chroma) * 0.825) var(--hue)))
+    var(
+      --custom-accent-d,
+      oklch(var(--accent-dl) calc(var(--chroma) * 0.825) var(--hue))
+    )
   );
-  --screen-accent: var(--custom-accent-d, oklch(var(--accent-dl) calc(var(--chroma) * 0.825) var(--hue)));
-  --accent-ink: light-dark(var(--custom-ink, white), var(--custom-ink-d, var(--screen-accent-ink)));
+  --screen-accent: var(
+    --custom-accent-d,
+    oklch(var(--accent-dl) calc(var(--chroma) * 0.825) var(--hue))
+  );
+  --accent-ink: light-dark(
+    var(--custom-ink, white),
+    var(--custom-ink-d, var(--screen-accent-ink))
+  );
   --bg: light-dark(
     var(--custom-page, oklch(var(--bg-l) var(--bg-c) var(--tint))),
     var(--custom-page-d, oklch(var(--bg-dl) var(--bg-dc) var(--tint)))

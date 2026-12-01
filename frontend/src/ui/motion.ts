@@ -6,25 +6,52 @@ const reducedMotion = () => reducedQuery.matches
 const QUINT_OUT = "cubic-bezier(0.22, 1, 0.36, 1)"
 const CUBIC_IN_OUT = "cubic-bezier(0.65, 0, 0.35, 1)"
 
-type Timing = { duration: number; delay?: number; easing?: string; out?: boolean }
+type Timing = {
+  duration: number
+  delay?: number
+  easing?: string
+  out?: boolean
+}
 type Opts = { duration?: number; delay?: number; out?: boolean }
 
 /** Frames run from hidden to shown; `out` plays them backwards, eased the same way. */
-function play(el: Element, frames: Keyframe[], { duration, delay = 0, easing = "linear", out = false }: Timing) {
-  if (out) frames = frames.reverse().map((f) => (f.offset == null ? f : { ...f, offset: 1 - f.offset }))
-  return el.animate(frames, { duration, delay, easing, fill: out ? "forwards" : "backwards" })
+function play(
+  el: Element,
+  frames: Keyframe[],
+  { duration, delay = 0, easing = "linear", out = false }: Timing,
+) {
+  if (out)
+    frames = frames
+      .reverse()
+      .map((f) => (f.offset == null ? f : { ...f, offset: 1 - f.offset }))
+  return el.animate(frames, {
+    duration,
+    delay,
+    easing,
+    fill: out ? "forwards" : "backwards",
+  })
 }
 
-export function fade(el: Element, { duration = 400, delay = 0, out = false }: Opts = {}) {
+export function fade(
+  el: Element,
+  { duration = 400, delay = 0, out = false }: Opts = {},
+) {
   return play(el, [{ opacity: 0 }, { opacity: 1 }], { duration, delay, out })
 }
 
-export function rise(el: Element, { y = 8, blur = 4, duration = 280, delay = 0, out = false } = {}) {
+export function rise(
+  el: Element,
+  { y = 8, blur = 4, duration = 280, delay = 0, out = false } = {},
+) {
   if (reducedMotion()) return fade(el, { duration: 160, delay, out })
   return play(
     el,
     [
-      { opacity: 0, transform: `translateY(${y}px)`, filter: `blur(${blur}px)` },
+      {
+        opacity: 0,
+        transform: `translateY(${y}px)`,
+        filter: `blur(${blur}px)`,
+      },
       { opacity: 1, transform: "translateY(0px)", filter: "blur(0px)" },
     ],
     { duration, delay, easing: QUINT_OUT, out },
@@ -33,10 +60,17 @@ export function rise(el: Element, { y = 8, blur = 4, duration = 280, delay = 0, 
 
 export function swap(el: Element, { duration = 200 } = {}) {
   if (reducedMotion()) return fade(el, { duration: 120 })
-  return play(el, [{ opacity: 0, filter: "blur(3px)" }, { opacity: 1, filter: "blur(0px)" }], {
-    duration,
-    easing: QUINT_OUT,
-  })
+  return play(
+    el,
+    [
+      { opacity: 0, filter: "blur(3px)" },
+      { opacity: 1, filter: "blur(0px)" },
+    ],
+    {
+      duration,
+      easing: QUINT_OUT,
+    },
+  )
 }
 
 /** Exit only: folds the element's height away. */
@@ -48,9 +82,21 @@ export function collapse(el: HTMLElement, { duration = 240 } = {}) {
   return play(
     el,
     [
-      { opacity: 0, height: "0px", paddingTop: "0px", paddingBottom: "0px", transform: "scale(0.97)" },
+      {
+        opacity: 0,
+        height: "0px",
+        paddingTop: "0px",
+        paddingBottom: "0px",
+        transform: "scale(0.97)",
+      },
       { opacity: 0, offset: 0.4 },
-      { opacity: 1, height: h, paddingTop: style.paddingTop, paddingBottom: style.paddingBottom, transform: "scale(1)" },
+      {
+        opacity: 1,
+        height: h,
+        paddingTop: style.paddingTop,
+        paddingBottom: style.paddingBottom,
+        transform: "scale(1)",
+      },
     ],
     { duration, easing: CUBIC_IN_OUT, out: true },
   )

@@ -3,9 +3,18 @@ import { session, view } from "../state/session"
 import CopyButton from "./CopyButton"
 import Sheet from "./Sheet"
 
-export default function ViewersSheet(props: { open: boolean; onclose: () => void; anchor?: HTMLElement }) {
+export default function ViewersSheet(props: {
+  open: boolean
+  onclose: () => void
+  anchor?: HTMLElement
+}) {
   return (
-    <Sheet open={props.open} onclose={props.onclose} anchor={props.anchor} label="Viewers">
+    <Sheet
+      open={props.open}
+      onclose={props.onclose}
+      anchor={props.anchor}
+      label="Viewers"
+    >
       <section class="sheet-section">
         <span class="eyebrow">Watching</span>
         <ul class="viewers">
@@ -20,7 +29,11 @@ export default function ViewersSheet(props: { open: boolean; onclose: () => void
                   <span class="viewer-tag">owner</span>
                 </Show>
                 <Show when={!v.isYou}>
-                  <button class="btn subtle" type="button" onClick={() => session.kick(v.id)}>
+                  <button
+                    class="btn subtle"
+                    type="button"
+                    onClick={() => session.kick(v.id)}
+                  >
                     Remove
                   </button>
                 </Show>
@@ -32,7 +45,9 @@ export default function ViewersSheet(props: { open: boolean; onclose: () => void
 
       <section class="sheet-section">
         <span class="eyebrow">Owner link</span>
-        <p class="viewers-note">Opens this room as owner on another device. Keep it private.</p>
+        <p class="viewers-note">
+          Opens this room as owner on another device. Keep it private.
+        </p>
         <CopyButton
           text={() => session.ownerLink()}
           label="Copy owner link"

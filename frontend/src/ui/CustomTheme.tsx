@@ -1,6 +1,12 @@
 import { createMemo, For, Match, Show, Switch } from "solid-js"
 import { contrast, css, oklchToRgb, rgbToOklch, type Rgb } from "../state/color"
-import { saveCustom, setSettings, settings, theme, type CustomPalette } from "../state/settings"
+import {
+  saveCustom,
+  setSettings,
+  settings,
+  theme,
+  type CustomPalette,
+} from "../state/settings"
 import Icon from "./Icon"
 
 const STEPS = [
@@ -31,9 +37,11 @@ const ROWS = [
   { id: "page", label: "Page" },
 ] as const
 
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+const clamp = (v: number, lo: number, hi: number) =>
+  Math.min(hi, Math.max(lo, v))
 
-const edit = (fn: (c: CustomPalette) => void) => setSettings((d) => fn(d.custom))
+const edit = (fn: (c: CustomPalette) => void) =>
+  setSettings((d) => fn(d.custom))
 
 function clearExact(c: CustomPalette, which: "accent" | "page") {
   c.exact.light[which] = c.exact.dark[which] = null
@@ -50,19 +58,32 @@ export default function CustomTheme() {
   const dark = () => theme() === "dark"
   const exact = () => c().exact[theme()]
 
-  const step = () => (exact().accent ? undefined : STEPS.find((s) => s.c === c().chroma))
+  const step = () =>
+    exact().accent ? undefined : STEPS.find((s) => s.c === c().chroma)
   const tintOf = (p: (typeof PAGES)[number]) => p.tint ?? c().hue
-  const isPage = (p: (typeof PAGES)[number]) => !exact().page && c().tint === tintOf(p) && c().k === p.k
+  const isPage = (p: (typeof PAGES)[number]) =>
+    !exact().page && c().tint === tintOf(p) && c().k === p.k
 
   /** What the theme paints right now: the exact colour, or the derived one. */
   const accent = createMemo<Rgb>(
-    () => exact().accent ?? (dark() ? oklchToRgb(0.74, c().chroma * 0.825, c().hue) : oklchToRgb(0.54, c().chroma, c().hue)),
+    () =>
+      exact().accent ??
+      (dark()
+        ? oklchToRgb(0.74, c().chroma * 0.825, c().hue)
+        : oklchToRgb(0.54, c().chroma, c().hue)),
   )
   const page = createMemo<Rgb>(
-    () => exact().page ?? (dark() ? oklchToRgb(0.161, 0.009 * c().k, c().tint) : oklchToRgb(0.961, 0.013 * c().k, c().tint)),
+    () =>
+      exact().page ??
+      (dark()
+        ? oklchToRgb(0.161, 0.009 * c().k, c().tint)
+        : oklchToRgb(0.961, 0.013 * c().k, c().tint)),
   )
   /** Body text on the page, same formula as --ink. */
-  const ink = () => (dark() ? oklchToRgb(0.96, 0.008 * c().k, c().tint) : oklchToRgb(0.2, 0.008 * c().k, c().tint))
+  const ink = () =>
+    dark()
+      ? oklchToRgb(0.96, 0.008 * c().k, c().tint)
+      : oklchToRgb(0.2, 0.008 * c().k, c().tint)
   const textContrast = createMemo(() => contrast(page(), ink()))
   /** Accent marks (progress, focus, links) need 3:1 against the page. */
   const accentContrast = createMemo(() => contrast(accent(), page()))
@@ -93,7 +114,11 @@ export default function CustomTheme() {
     saveCustom()
   }
 
-  function setChannel(which: "accent" | "page", i: number, e: Event & { currentTarget: HTMLInputElement }) {
+  function setChannel(
+    which: "accent" | "page",
+    i: number,
+    e: Event & { currentTarget: HTMLInputElement },
+  ) {
     const v = e.currentTarget.valueAsNumber
     if (!Number.isFinite(v)) return
     const rgb = [...(which === "accent" ? accent() : page())] as Rgb
@@ -107,7 +132,8 @@ export default function CustomTheme() {
       c.exact[mode][which] = rgb
       if (which === "accent") {
         if (o.c > 0.01) moveHue(c, Math.round(o.h))
-        c.chroma = Math.round(clamp(isDark ? o.c / 0.825 : o.c, 0, 0.25) * 1000) / 1000
+        c.chroma =
+          Math.round(clamp(isDark ? o.c / 0.825 : o.c, 0, 0.25) * 1000) / 1000
       } else {
         if (o.c > 0.003) c.tint = Math.round(o.h)
         c.k = Math.round(clamp(o.c / (isDark ? 0.009 : 0.013), 0, 3) * 20) / 20
@@ -174,7 +200,10 @@ export default function CustomTheme() {
                 aria-checked={`${isPage(p)}`}
                 onClick={() => pickPage(p)}
               >
-                <span class="custom-tile" style={{ "--tint": tintOf(p), "--tint-k": p.k }}></span>
+                <span
+                  class="custom-tile"
+                  style={{ "--tint": tintOf(p), "--tint-k": p.k }}
+                ></span>
                 {p.label}
               </button>
             )}
@@ -192,8 +221,15 @@ export default function CustomTheme() {
             {(row) => {
               const rgb = () => (row.id === "accent" ? accent() : page())
               return (
-                <div class="custom-rgb" role="group" aria-label={`${row.label} colour`}>
-                  <span class="custom-swatch" style={{ background: css(rgb()) }}></span>
+                <div
+                  class="custom-rgb"
+                  role="group"
+                  aria-label={`${row.label} colour`}
+                >
+                  <span
+                    class="custom-swatch"
+                    style={{ background: css(rgb()) }}
+                  ></span>
                   <span>{row.label}</span>
                   <For each={CHANNELS}>
                     {(ch, i) => (
@@ -219,20 +255,24 @@ export default function CustomTheme() {
           <Switch>
             <Match when={textContrast() < 4.5}>
               <p class="custom-warn">
-                Text on this page is hard to read ({textContrast().toFixed(1)}:1). Try a {dark() ? "darker" : "lighter"}{" "}
-                page.
+                Text on this page is hard to read ({textContrast().toFixed(1)}
+                :1). Try a {dark() ? "darker" : "lighter"} page.
               </p>
             </Match>
             <Match when={accentContrast() < 3}>
               <p class="custom-warn">
-                The accent is hard to see on this page ({accentContrast().toFixed(1)}:1). Try a{" "}
+                The accent is hard to see on this page (
+                {accentContrast().toFixed(1)}:1). Try a{" "}
                 {dark() ? "lighter" : "darker"} accent.
               </p>
             </Match>
           </Switch>
 
           <div class="custom-exact-foot">
-            <p>Sets {theme()} mode only. Switch modes to set the other separately.</p>
+            <p>
+              Sets {theme()} mode only. Switch modes to set the other
+              separately.
+            </p>
             <Show when={exact().accent || exact().page}>
               <button type="button" class="custom-reset" onClick={resetExact}>
                 Reset

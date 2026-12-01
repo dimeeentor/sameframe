@@ -29,7 +29,10 @@ function PresenceBody() {
       <span class="presence-count">
         <span
           class="presence-num"
-          ref={replayOn(() => view.viewerCount, (el) => rise(el, { y: 6, blur: 2, duration: 240 }))}
+          ref={replayOn(
+            () => view.viewerCount,
+            (el) => rise(el, { y: 6, blur: 2, duration: 240 }),
+          )}
         >
           {view.viewerCount}
         </span>
@@ -58,7 +61,11 @@ export default function Header() {
           <Show
             when={view.isOwner}
             fallback={
-              <div class="presence" data-conn={view.connection} title="Connection status and viewers">
+              <div
+                class="presence"
+                data-conn={view.connection}
+                title="Connection status and viewers"
+              >
                 <PresenceBody />
               </div>
             }
@@ -82,7 +89,12 @@ export default function Header() {
                 <span class="room-chip-label">Room</span>
                 {view.roomCode ?? "······"}
               </span>
-              <CopyButton text={() => view.shareUrl} label="Invite" done="Link copied" title="Copy invite link" />
+              <CopyButton
+                text={() => view.shareUrl}
+                label="Invite"
+                done="Link copied"
+                title="Copy invite link"
+              />
             </Show>
             <button
               ref={(el) => (menuBtn = el)}
@@ -116,7 +128,12 @@ export default function Header() {
         </Show>
       </header>
 
-      <Sheet open={menuOpen()} onclose={() => setMenuOpen(false)} anchor={menuBtn} label="Room and settings">
+      <Sheet
+        open={menuOpen()}
+        onclose={() => setMenuOpen(false)}
+        anchor={menuBtn}
+        label="Room and settings"
+      >
         <Show when={compact()}>
           <section class="sheet-section room-card">
             <span class="eyebrow">You're in room</span>
@@ -144,7 +161,11 @@ export default function Header() {
       </Sheet>
 
       <Show when={view.isOwner}>
-        <ViewersSheet open={viewersOpen()} onclose={() => setViewersOpen(false)} anchor={viewersBtn} />
+        <ViewersSheet
+          open={viewersOpen()}
+          onclose={() => setViewersOpen(false)}
+          anchor={viewersBtn}
+        />
       </Show>
     </>
   )

@@ -30,7 +30,8 @@ export default function QueueRow(props: Props) {
     const rects = rows.map((r) => r.getBoundingClientRect())
     const from = props.index
     const self = rects[from]
-    const gap = rects.length > 1 ? Math.max(0, rects[1].top - rects[0].bottom) : 0
+    const gap =
+      rects.length > 1 ? Math.max(0, rects[1].top - rects[0].bottom) : 0
     const shift = self.height + gap
     const mids = rects.map((r) => r.top + r.height / 2)
 
@@ -47,7 +48,8 @@ export default function QueueRow(props: Props) {
     const layout = () => {
       rows.forEach((r, i) => {
         if (i === from) return
-        const off = from < i && i <= target ? -shift : target <= i && i < from ? shift : 0
+        const off =
+          from < i && i <= target ? -shift : target <= i && i < from ? shift : 0
         r.style.transform = off ? `translateY(${off}px)` : ""
       })
     }
@@ -71,7 +73,11 @@ export default function QueueRow(props: Props) {
       handle.removeEventListener("pointercancel", finish)
 
       const land =
-        target > from ? rects[target].bottom - self.bottom : target < from ? rects[target].top - self.top : 0
+        target > from
+          ? rects[target].bottom - self.bottom
+          : target < from
+            ? rects[target].top - self.top
+            : 0
       row.style.transition = `transform ${SETTLE_MS}ms var(--ease-out)`
       row.style.transform = `translateY(${land}px)`
       await new Promise((r) => setTimeout(r, SETTLE_MS))
@@ -87,7 +93,9 @@ export default function QueueRow(props: Props) {
       list.classList.remove("sorting")
       setDragging(false)
       activeDrag = false
-      requestAnimationFrame(() => rows.forEach((r) => (r.style.transition = "")))
+      requestAnimationFrame(() =>
+        rows.forEach((r) => (r.style.transition = "")),
+      )
     }
 
     handle.addEventListener("pointermove", move)
@@ -101,12 +109,24 @@ export default function QueueRow(props: Props) {
       ref={(el) => (row = el)}
       class={["qrow", { active: props.active, dragging: dragging() }]}
       onClick={(e) => {
-        if ((e.target as HTMLElement).closest(".qdel, .qhandle, .qthumb")) return
+        if ((e.target as HTMLElement).closest(".qdel, .qhandle, .qthumb"))
+          return
         props.onplay()
       }}
     >
-      <button class="qhandle" type="button" title="Drag to reorder" aria-label="Drag to reorder" onPointerDown={startDrag}>
-        <Show when={props.playing} fallback={<span class="qnum">{String(props.index + 1).padStart(2, "0")}</span>}>
+      <button
+        class="qhandle"
+        type="button"
+        title="Drag to reorder"
+        aria-label="Drag to reorder"
+        onPointerDown={startDrag}
+      >
+        <Show
+          when={props.playing}
+          fallback={
+            <span class="qnum">{String(props.index + 1).padStart(2, "0")}</span>
+          }
+        >
           <span class="bars" aria-hidden="true">
             <i></i>
             <i></i>
