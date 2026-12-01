@@ -1,0 +1,126 @@
+/* The goodnight note: what a viewer sees after being sent to bed. */
+
+.gn-note {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  background: var(--paper);
+  color: var(--note-ink);
+}
+.gn-note[data-paper="lavender"] {
+  --paper: light-dark(oklch(0.935 0.028 300), oklch(0.2 0.035 300));
+  --note-ink: light-dark(oklch(0.3 0.07 295), oklch(0.91 0.03 300));
+  --pencil: light-dark(oklch(0.56 0.1 300), oklch(0.72 0.1 300));
+}
+.gn-note[data-paper="mist"] {
+  --paper: light-dark(oklch(0.935 0.022 240), oklch(0.2 0.03 250));
+  --note-ink: light-dark(oklch(0.3 0.06 255), oklch(0.91 0.025 245));
+  --pencil: light-dark(oklch(0.55 0.08 245), oklch(0.72 0.08 245));
+}
+.gn-note[data-paper="sage"] {
+  --paper: light-dark(oklch(0.935 0.028 150), oklch(0.2 0.03 160));
+  --note-ink: light-dark(oklch(0.3 0.05 165), oklch(0.91 0.03 150));
+  --pencil: light-dark(oklch(0.55 0.07 155), oklch(0.72 0.08 155));
+}
+.gn-note[data-paper="rose"] {
+  --paper: light-dark(oklch(0.935 0.026 20), oklch(0.2 0.035 15));
+  --note-ink: light-dark(oklch(0.32 0.07 15), oklch(0.91 0.03 20));
+  --pencil: light-dark(oklch(0.57 0.1 18), oklch(0.74 0.1 18));
+}
+
+.gn-note-sheet {
+  position: relative;
+  max-width: 19em;
+  padding-block: clamp(48px, 14vh, 150px) 64px;
+  margin-left: clamp(24px, 16vw, 260px);
+  margin-right: 24px;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.5vw, 44px);
+  line-height: 1.22;
+}
+.gn-note-meta {
+  margin: 0 0 2.2em;
+  font: 13px/1.4 var(--font-sans);
+  color: var(--pencil);
+}
+.gn-note-line {
+  margin: 0 0 0.55em;
+  text-wrap: pretty;
+}
+.gn-note-sign {
+  margin: 1em 0 0;
+  font-style: italic;
+}
+.gn-note-doodle {
+  position: absolute;
+  top: clamp(48px, 14vh, 150px);
+  right: -2.4em;
+  width: 2.4em;
+  fill: none;
+  stroke: var(--pencil);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gn-note-doodle path:nth-child(even) {
+  opacity: 0.45;
+}
+@media (max-width: 640px) {
+  .gn-note-doodle {
+    top: 18px;
+    right: 0;
+  }
+}
+.gn-note-btn {
+  margin-top: 2.5em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 500 14px var(--font-sans);
+  text-decoration: underline;
+  text-decoration-color: var(--pencil);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gn-note-line,
+  .gn-note-sign {
+    animation: gn-ink 800ms var(--ease-out) both;
+    animation-delay: calc(400ms + var(--i) * 700ms);
+  }
+  .gn-note-meta {
+    animation: gn-fade 600ms ease both;
+  }
+  .gn-note-doodle path {
+    stroke-dasharray: 1;
+    animation: gn-draw 1.3s ease-out both 3.6s;
+  }
+  .gn-note-doodle path:nth-child(even) {
+    animation-delay: 4.2s;
+  }
+  .gn-note-btn {
+    animation: gn-fade 600ms ease both 4s;
+  }
+}
+@keyframes gn-ink {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(6px);
+  }
+}
+
+@keyframes gn-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes gn-fade {
+  from {
+    opacity: 0;
+  }
+}

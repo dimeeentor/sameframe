@@ -1,6 +1,7 @@
 import { For, Show } from "solid-js"
 import { session, view } from "../state/session"
 import CopyButton from "./CopyButton"
+import Icon from "./Icon"
 import Sheet from "./Sheet"
 
 export default function ViewersSheet(props: {
@@ -29,6 +30,20 @@ export default function ViewersSheet(props: {
                   <span class="viewer-tag">owner</span>
                 </Show>
                 <Show when={!v.isYou}>
+                  <button
+                    class="btn subtle"
+                    type="button"
+                    aria-label={`Send ${v.label} to bed`}
+                    title="Send to bed with a goodnight note"
+                    onClick={() =>
+                      session.kick(
+                        v.id,
+                        crypto.getRandomValues(new Uint32Array(1))[0],
+                      )
+                    }
+                  >
+                    <Icon name="moon" />
+                  </button>
                   <button
                     class="btn subtle"
                     type="button"

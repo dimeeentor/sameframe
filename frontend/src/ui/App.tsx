@@ -5,6 +5,7 @@ import { isTypingTarget } from "../app/domain"
 import Header from "./Header"
 import Player from "./Player"
 import Panel, { type PanelApi } from "./Panel"
+import Goodnight from "./Goodnight"
 
 export default function App() {
   let panel: PanelApi | undefined
@@ -80,6 +81,9 @@ export default function App() {
                 New room
               </button>
             </div>
+          </Match>
+          <Match when={view.kicked && view.goodnight}>
+            {(g) => <Goodnight seed={g().seed} time={g().time} />}
           </Match>
           <Match when={view.kicked}>
             <div class="kicked">
