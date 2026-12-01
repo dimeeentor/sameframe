@@ -76,42 +76,80 @@ const OPEN = {
     "It's {time}. Bed.",
     "Okay, that's enough YouTube for one night.",
     "You were doing the slow blink again, so I paused it.",
+    "This is an intervention. It's {time} and you're going to sleep.",
+    "I've confiscated the remote. Well, the tab.",
+    "Your eyelids filed a complaint, so I've ended the session.",
+    "Breaking news: local girl still awake at {time}. Not anymore.",
+    "I know you said one more. That was three more ago.",
+    "Lights out. I'm pulling rank as room owner.",
   ],
   morning: [
     "Good morning, sleepyhead.",
     "Morning. You made it through the night.",
     "Hi. I hope you slept like a rock.",
+    "Morning. I sent you to bed at {time}, and look at you now, all rested.",
+    "Good morning. This note waited up all night for you.",
+    "Rise and shine. Or just rise. Shining can wait for coffee.",
+    "Morning, you. The internet is exactly where you left it.",
+    "Good morning. Your pillow says you were great company.",
   ],
   afternoon: [
     "Good afternoon, sleepyhead. You must have needed that.",
     "Afternoon already? Look at you, resting.",
+    "Hello, champion of sleeping in.",
+    "Good afternoon. I'll pretend this is morning if you will.",
   ],
 }
 const VIDEO = [
   "I stopped {video} at {at}. It'll wait for you.",
   "{video} is paused at {at}, right where you left it.",
+  "We got as far as {at} in {video}. The rest is tonight's problem.",
+  "{video} is frozen at {at}. No spoilers until you're back.",
+  "I bookmarked {video} at {at}, so neither of us can watch ahead. I promise.",
 ]
 const NO_VIDEO = [
   "The queue's saved. Nothing will autoplay while you're gone.",
   "I turned it off before one more video could turn into four.",
+  "The room is quiet now. It'll keep our spot.",
+  "Nothing's playing, which means nothing is more important than sleep.",
 ]
 const TENDER = [
   "Watching things with you is my favourite part of the day, even through a screen.",
   "Thanks for staying up with me. Now please stop doing that.",
   "I like that our days end in the same place, even when we don't.",
   "You're very cute when you insist you're not tired.",
+  "Every video is better with you laughing at it a second before I do.",
+  "I'd rather watch you fall asleep mid-sentence than finish any video.",
+  "Somewhere between the ads and the endings, you became my favourite person to do nothing with.",
+  "Distance is just a really long buffering screen. We'll get there.",
+  "You're the only person I'd let pick the next video. Mostly.",
+  "I hope you dream about something better than whatever we were watching.",
+  "Same frame, same time, different pillows. For now.",
 ]
 const CLOSE = {
   night: [
     "Sleep well. I'll be the first message you see.",
     "Phone down, eyes closed. See you in the morning.",
+    "Goodnight. Blanket all the way up, please.",
+    "Dream of something nice. Me, ideally.",
+    "Off you go. I'll keep the room warm.",
   ],
   day: [
     "Drink some water before you open anything else.",
     "Text me when you're up. I want to hear how you slept.",
+    "Breakfast first, YouTube later. Those are the rules now.",
+    "Have a good day. Tonight, same room?",
+    "Stretch, smile, then text me. In that order.",
   ],
 }
-const SIGN = ["Me", "Yours", "Still awake, unfortunately"]
+const SIGN = [
+  "Me",
+  "Yours",
+  "Still awake, unfortunately",
+  "Your favourite room owner",
+  "The one who kicked you, lovingly",
+  "Yours, with the remote",
+]
 
 /** a hand-drawn-looking polyline: points nudged by noise, drawn twice */
 function wobble(r: Rng, pts: [number, number][], j = 1.6): string {
