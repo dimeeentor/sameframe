@@ -72,7 +72,7 @@ export type ClientMsg =
   | { type: "pause"; currentTime: number; rev?: number }
   | { type: "seek"; currentTime: number; rev?: number }
   | { type: "rate"; playbackRate: number; rev?: number }
-  | { type: "ended"; videoId: VideoId }
+  | { type: "ended"; videoId: VideoId; currentTime?: number }
   | { type: "sync_request" }
   | { type: "kick"; clientId: string }
 
@@ -234,7 +234,10 @@ export function parseClientMsg(raw: unknown): ClientMsg | null {
     case "ended": {
       // named so the server can drop the reports that lose the race
       const videoId = asId(m.videoId)
-      return videoId ? { type: "ended", videoId } : null
+      if (!videoId) return null
+      return typeof m.currentTime === "number" && Number.isFinite(m.currentTime)
+        ? { type: "ended", videoId, currentTime: m.currentTime }
+        : { type: "ended", videoId }
     }
     case "sync_request":
       return { type: "sync_request" }

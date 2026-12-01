@@ -300,15 +300,40 @@ export function applyClientMsg(s: RoomState, msg: ClientCommand): Transition {
       // first advances the queue and the rest name a video that is no longer
       // current — without this an N-viewer room skips N-1 entries per track
       if (msg.videoId !== s.videoId) return NOOP
-      // nothing after the last video → null → no-op, so playback never restarts
+      // a paused room never advances: an ended report then comes from a
+      // player that ran ahead on its own (a joiner's muted preview)
+      if (!s.isPlaying) return NOOP
       const next = handleEnded(s)
-      if (!next || next === s) return NOOP
+      if (next) {
+        return {
+          next,
+          effects: [
+            {
+              kind: "broadcast",
+              msg: loadMsg(next, next.videoId as VideoId),
+            },
+          ],
+        }
+      }
+      // nothing after the last video: stop the clock at the end. Left playing,
+      // the room's time runs past the end and resyncs restart the video
+      const stopped = {
+        ...s,
+        currentTime: msg.currentTime ?? estimatedTime(s),
+        isPlaying: false,
+        updatedAt: Date.now(),
+        rev: s.rev + 1,
+      }
       return {
-        next,
+        next: stopped,
         effects: [
           {
             kind: "broadcast",
-            msg: loadMsg(next, next.videoId as VideoId),
+            msg: {
+              type: "pause",
+              currentTime: stopped.currentTime,
+              rev: stopped.rev,
+            },
           },
         ],
       }

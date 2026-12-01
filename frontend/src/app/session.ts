@@ -492,8 +492,14 @@ export function createSession(
       if (lastRemote?.playing) noteRemote(player.currentTime(), true)
     }
     if (e.state === "ended") {
-      if (!isSuppressed() && s.videoId) {
-        send({ type: "ended", videoId: s.videoId })
+      // reported even when we caused it (a seek past the end): the server
+      // drops the duplicates, so nobody reporting would stall the queue
+      if (s.videoId) {
+        send({
+          type: "ended",
+          videoId: s.videoId,
+          currentTime: player.currentTime(),
+        })
       }
       s.isPlaying = false
       noteRemote(player.currentTime(), false)
@@ -608,7 +614,8 @@ export function createSession(
 
   function togglePlay() {
     if (!player.isReady() || !s.videoId) return
-    const t = player.currentTime()
+    // playing an ended video restarts it, so the room restarts from 0 too
+    const t = player.state() === "ended" ? 0 : player.currentTime()
     if (s.isPlaying) {
       suppress(INDUCED_MS)
       player.pause()
