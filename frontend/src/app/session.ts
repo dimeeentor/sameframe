@@ -149,10 +149,12 @@ export function createSession(
       msg.type === "pause" ||
       msg.type === "seek" ||
       msg.type === "rate"
+    // a dropped command must not raise floorRev: nothing newer will come back
+    // for it, so every later sync would be ignored as stale
+    if (!transport.send(playback ? { ...msg, rev: s.rev } : msg)) return
     if (playback || msg.type === "load") lastCommandAt = Date.now()
     if (playback) floorRev = s.rev + 1
     if (playback || msg.type === "sync_request") rttStart = Date.now()
-    transport.send(playback ? { ...msg, rev: s.rev } : msg)
   }
 
   function noteRtt() {
@@ -661,6 +663,9 @@ export function createSession(
       transport.onMessage(reduce)
       transport.onKicked(() => onKicked())
       transport.onStatus((st) => {
+        // a command in flight on the old socket may never have landed, so
+        // trust whatever the new one reports
+        if (st === "open") floorRev = 0
         s.connection = st
         publish()
       })

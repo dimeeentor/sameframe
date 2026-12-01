@@ -7,8 +7,9 @@ import { type ClientMsg, parseServerMsg, type ServerMsg } from "./wire.ts"
 export type Transport = {
   start(): void
   stop(): void
-  /** Fire-and-forget; dropped while the WS is down (poll re-syncs state). */
-  send(msg: ClientMsg): void
+  /** True if it went out now. While the WS is down, queue edits (and a video
+   *  picked before the first connect) are held for reconnect; the rest drop. */
+  send(msg: ClientMsg): boolean
   onMessage(cb: (m: ServerMsg) => void): void
   onStatus(cb: (s: ConnectionStatus) => void): void
   onKicked(cb: () => void): void
@@ -66,6 +67,7 @@ export function createTransport(
   const msgSubs = new Set<(m: ServerMsg) => void>()
   const statusSubs = new Set<(s: ConnectionStatus) => void>()
   const kickSubs = new Set<() => void>()
+  const held: ClientMsg[] = []
   const clientId = crypto.randomUUID()
   const label = deviceLabel()
 
@@ -171,8 +173,20 @@ export function createTransport(
     }
   }
 
-  function sendClient(msg: ClientMsg) {
-    if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg))
+  function sendClient(msg: ClientMsg): boolean {
+    if (ws?.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify(msg))
+      return true
+    }
+    // queue edits still make sense late. A picked video only before the first
+    // connect: after a long drop, switching videos on reconnect would surprise
+    // everyone. A late play/pause would clobber newer state
+    if (
+      msg.type.startsWith("queue_") ||
+      (msg.type === "load" && status === "connecting")
+    )
+      held.push(msg)
+    return false
   }
 
   function connect() {
@@ -195,6 +209,7 @@ export function createTransport(
       stopPolling()
       startPing()
       sendClient({ type: "sync_request" })
+      for (const m of held.splice(0)) sendClient(m)
     }
     ws.onclose = onClose
     ws.onmessage = (e) => {
