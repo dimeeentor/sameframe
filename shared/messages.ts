@@ -33,7 +33,7 @@ export type ClientInfo = {
 
 export type ServerMsg =
   | { type: "clients"; count: number; clients: ClientInfo[] }
-  | { type: "kicked" }
+  | { type: "kicked"; goodnight?: number }
   | {
       type: "load"
       videoId: VideoId
@@ -74,7 +74,7 @@ export type ClientMsg =
   | { type: "rate"; playbackRate: number; rev?: number }
   | { type: "ended"; videoId: VideoId; currentTime?: number }
   | { type: "sync_request" }
-  | { type: "kick"; clientId: string }
+  | { type: "kick"; clientId: string; goodnight?: number }
 
 function asId(v: unknown): VideoId | null {
   return typeof v === "string" && VIDEO_ID_RE.test(v) ? (v as VideoId) : null
@@ -94,6 +94,15 @@ function num(v: unknown, fallback: number): number {
 /** the last rev the client saw; omitted when absent so old clients still work */
 function optRev(v: unknown): { rev?: number } {
   return typeof v === "number" && Number.isFinite(v) ? { rev: v } : {}
+}
+
+/** seed for the goodnight page the kicked client shows instead of the plain one */
+function optSeed(v: unknown): { goodnight?: number } {
+  return Number.isInteger(v) &&
+    (v as number) >= 0 &&
+    (v as number) <= 0xffffffff
+    ? { goodnight: v as number }
+    : {}
 }
 
 function isIndex(v: unknown): v is number {
@@ -128,7 +137,7 @@ export function parseServerMsg(raw: unknown): ServerMsg | null {
         ? { type: "clients", count: m.count, clients: asClients(m.clients) }
         : null
     case "kicked":
-      return { type: "kicked" }
+      return { type: "kicked", ...optSeed(m.goodnight) }
     case "load": {
       const videoId = asId(m.videoId)
       if (!videoId) return null
@@ -243,7 +252,7 @@ export function parseClientMsg(raw: unknown): ClientMsg | null {
       return { type: "sync_request" }
     case "kick":
       return typeof m.clientId === "string" && CLIENT_ID_RE.test(m.clientId)
-        ? { type: "kick", clientId: m.clientId }
+        ? { type: "kick", clientId: m.clientId, ...optSeed(m.goodnight) }
         : null
     default:
       return null

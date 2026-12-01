@@ -235,7 +235,7 @@ export class RoomDurableObject extends DurableObject<Env> {
         )
       for (const s of kicked) {
         try {
-          s.send(JSON.stringify({ type: "kicked" }))
+          s.send(JSON.stringify({ type: "kicked", goodnight: msg.goodnight }))
           s.close(4003, "kicked")
         } catch {}
       }

@@ -47,7 +47,7 @@ export type Session = {
   togglePlay(): void
   seekBy(delta: number): void
   toggleFullscreen(): void
-  kick(clientId: string): void
+  kick(clientId: string, goodnight?: number): void
 }
 
 type SessionState = {
@@ -68,6 +68,7 @@ type SessionState = {
   viewers: Viewer[]
   isOwner: boolean
   kicked: boolean
+  goodnight: { seed: number; time: number } | null
 }
 
 export function createSession(
@@ -93,6 +94,7 @@ export function createSession(
     viewers: [],
     isOwner: false,
     kicked: false,
+    goodnight: null,
   }
   const subs = new Set<(snap: SyncSnapshot) => void>()
   const timers: ReturnType<typeof setInterval>[] = []
@@ -130,6 +132,7 @@ export function createSession(
       viewers: [...s.viewers],
       isOwner: s.isOwner,
       kicked: s.kicked,
+      goodnight: s.goodnight,
     }
     subs.forEach((cb) => cb(snap))
   }
@@ -357,7 +360,7 @@ export function createSession(
         s.isOwner = m.clients.some((c) => c.isYou && c.isOwner)
         break
       case "kicked":
-        onKicked()
+        onKicked(m.goodnight)
         return
       case "ack":
         break
@@ -528,17 +531,19 @@ export function createSession(
     publish()
   }
 
-  function onKicked() {
+  function onKicked(goodnight?: number) {
     if (s.kicked) return
     s.kicked = true
+    if (goodnight !== undefined)
+      s.goodnight = { seed: goodnight, time: player.currentTime() }
     player.destroy()
     stop()
     s.joined = false
     publish()
   }
 
-  function kick(clientId: string) {
-    send({ type: "kick", clientId })
+  function kick(clientId: string, goodnight?: number) {
+    send({ type: "kick", clientId, goodnight })
   }
 
   // --- commands: optimistic state + suppression + transport.send ---

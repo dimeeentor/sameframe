@@ -54,6 +54,8 @@ export type SyncSnapshot = {
   readonly viewers: readonly Viewer[]
   readonly isOwner: boolean
   readonly kicked: boolean
+  /** set when the kick asked for the goodnight page; time is where the video stopped */
+  readonly goodnight: { readonly seed: number; readonly time: number } | null
 }
 
 /** Share-link policy: room code is the only URL param, since the video lives in room state. */

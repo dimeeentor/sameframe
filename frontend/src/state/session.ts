@@ -134,6 +134,7 @@ export const [view, setView] = createStore<SyncSnapshot>({
   viewers: [],
   isOwner: false,
   kicked: false,
+  goodnight: null,
 })
 
 // The iframe alone doesn't reliably keep the screen awake, so hold a wake lock
@@ -230,8 +231,8 @@ export const session = {
   toggleFullscreen() {
     whenReady((s) => s.toggleFullscreen())
   },
-  kick(clientId: string) {
-    whenReady((s) => s.kick(clientId))
+  kick(clientId: string, goodnight?: number) {
+    whenReady((s) => s.kick(clientId, goodnight))
   },
   ownerLink(): string | null {
     const token = getToken(_code)
