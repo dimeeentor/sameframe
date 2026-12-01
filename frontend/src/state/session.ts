@@ -58,8 +58,14 @@ let answerResume: (cont: boolean) => void = () => {}
 export function chooseResume(cont: boolean) {
   answerResume(cont)
   whenReady((s) => {
+    // join() may wait for the first sync; keep the card up until it lands
+    const off = s.subscribe((snap) => {
+      if (snap.joined) {
+        off()
+        setResumeCode(null)
+      }
+    })
     s.join()
-    setResumeCode(null)
   })
 }
 

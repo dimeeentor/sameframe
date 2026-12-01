@@ -52,8 +52,3 @@ auto-advances when a video ends, looping back around when it runs out.
 
 mit. runs on cloudflare workers, nothing leaves the request except the
 youtube iframe and title lookup.
-
----
-
-_a note on em dashes: any that show up above were placed by me, by hand, with
-love. yes i checked. no i will not be providing further proof._

@@ -111,6 +111,9 @@ export function createSession(
   let autoplayRetried = false
   let autoplayStuck = false
   let lastTickState: PlaybackState = "other"
+  // join() before the first sync would build an empty player and miss priming
+  let synced = false
+  let joinOnSync = false
 
   function publish() {
     const snap: SyncSnapshot = {
@@ -316,6 +319,11 @@ export function createSession(
         else {
           s.videoId = null
           s.isPlaying = false
+        }
+        synced = true
+        if (joinOnSync) {
+          joinOnSync = false
+          join()
         }
         break
       case "queue":
@@ -529,6 +537,10 @@ export function createSession(
 
   function join() {
     if (s.joined || !playerHost) return
+    if (!synced) {
+      joinOnSync = true
+      return
+    }
     s.joined = true
     const at = remoteTimeNow()
     priming = !!s.videoId && !s.isPlaying
