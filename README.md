@@ -21,10 +21,11 @@ install pnpm first if you don't have it: https://pnpm.io/installation
 
 ```bash
 cd <your-clone>
-pnpm install       # installs frontend + backend deps (first run only)
-pnpm run build     # builds the solid frontend into frontend/dist
-pnpm run dev       # builds the frontend, then runs the worker locally via wrangler dev
-pnpm run check     # type-checks the backend
+vp install            # installs frontend + backend deps (first run only)
+pnpm run build        # builds the solid frontend into frontend/dist
+pnpm run dev          # builds the frontend, then runs the worker locally via wrangler dev
+vp -C frontend dev    # frontend-only dev server (proxies /api and /ws to :8000)
+vp check              # format, lint and type-check
 ```
 
 open it in two tabs, paste any youtube link (full url, short url, or just the

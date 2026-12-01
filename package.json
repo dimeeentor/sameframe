@@ -3,13 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "install:fe": "pnpm install",
-    "build:fe": "pnpm --filter sameframe-frontend run build",
-    "dev:fe": "pnpm --filter sameframe-frontend run dev",
-    "build": "pnpm run build:fe",
-    "dev": "pnpm run build:fe && wrangler dev",
-    "check": "vp check",
-    "deploy": "pnpm run build && wrangler deploy"
+    "build": "vp -C frontend build",
+    "dev": "vp -C frontend build && wrangler dev",
+    "deploy": "vp -C frontend build && wrangler deploy"
   },
   "dependencies": {
     "hono": "^4.13.19"
