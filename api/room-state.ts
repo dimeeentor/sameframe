@@ -178,11 +178,12 @@ export function applyClientMsg(s: RoomState, msg: ClientCommand): Transition {
       }
     }
     case "queue_remove": {
-      if (msg.index < 0 || msg.index >= s.queue.length) return NOOP
-      if (s.queueIndex === msg.index && s.queue.length > 1) {
-        return loadSurvivor(s, msg.index)
+      const index = s.queue.indexOf(msg.videoId)
+      if (index < 0) return NOOP
+      if (s.queueIndex === index && s.queue.length > 1) {
+        return loadSurvivor(s, index)
       }
-      const removed = removeAt(s, msg.index)
+      const removed = removeAt(s, index)
       // empty queue keeps the current video playing (same as queue_clear),
       // so a reload still restores it instead of showing the splash screen
       const next =
@@ -190,7 +191,7 @@ export function applyClientMsg(s: RoomState, msg: ClientCommand): Transition {
       return { next, effects: [{ kind: "broadcast", msg: queueMsg(next) }] }
     }
     case "queue_reorder": {
-      const next = moveTo(s, msg.from, msg.to)
+      const next = moveTo(s, s.queue.indexOf(msg.videoId), msg.to)
       if (next === s) return NOOP
       return { next, effects: [{ kind: "broadcast", msg: queueMsg(next) }] }
     }

@@ -63,8 +63,10 @@ export type ServerMsg =
 export type ClientMsg =
   | { type: "load"; videoId: VideoId }
   | { type: "queue_add"; videoId: VideoId }
-  | { type: "queue_remove"; index: number }
-  | { type: "queue_reorder"; from: number; to: number }
+  // by id, not index: an index means a different video once someone else's
+  // edit lands first, so concurrent removes would delete the wrong entry
+  | { type: "queue_remove"; videoId: VideoId }
+  | { type: "queue_reorder"; videoId: VideoId; to: number }
   | { type: "queue_clear" }
   | { type: "play"; currentTime: number; rev?: number }
   | { type: "pause"; currentTime: number; rev?: number }
@@ -203,12 +205,16 @@ export function parseClientMsg(raw: unknown): ClientMsg | null {
       const videoId = asId(m.videoId)
       return videoId ? { type: m.type, videoId } : null
     }
-    case "queue_remove":
-      return isIndex(m.index) ? { type: "queue_remove", index: m.index } : null
-    case "queue_reorder":
-      return isIndex(m.from) && isIndex(m.to)
-        ? { type: "queue_reorder", from: m.from, to: m.to }
+    case "queue_remove": {
+      const videoId = asId(m.videoId)
+      return videoId ? { type: "queue_remove", videoId } : null
+    }
+    case "queue_reorder": {
+      const videoId = asId(m.videoId)
+      return videoId && isIndex(m.to)
+        ? { type: "queue_reorder", videoId, to: m.to }
         : null
+    }
     case "queue_clear":
       return { type: "queue_clear" }
     case "play":

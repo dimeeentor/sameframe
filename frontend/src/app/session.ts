@@ -580,21 +580,23 @@ export function createSession(
   }
 
   function removeFromQueue(index: number) {
+    const id = s.queue[index]
+    if (!id) return
     const removed = removeAt(s, index)
-    if (removed === s) return
     s.queue = removed.queue
     s.queueIndex = removed.queueIndex
     publish()
-    send({ type: "queue_remove", index })
+    send({ type: "queue_remove", videoId: id })
   }
 
   function reorderQueue(from: number, to: number) {
     const moved = moveTo(s, from, to)
-    if (moved === s) return
+    const id = s.queue[from]
+    if (moved === s || !id) return
     s.queue = moved.queue
     s.queueIndex = moved.queueIndex
     publish()
-    send({ type: "queue_reorder", from, to })
+    send({ type: "queue_reorder", videoId: id, to })
   }
 
   function clearQueue() {
