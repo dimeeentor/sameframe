@@ -43,21 +43,26 @@ function duration(ms: number): { h: number; m: number } {
   return { h: Math.floor(mins / 60), m: mins % 60 }
 }
 
-function ago(from: Date, to: Date): string {
-  const { h, m } = duration(to.getTime() - from.getTime())
-  if (h === 0 && m < 2) return "just now"
-  if (h === 0) return `${m} minutes ago`
-  if (h === 1) return "an hour ago"
-  return `${h} hours ago`
+const count = (n: number, [one, few, many]: [string, string, string]) => {
+  const c = new Intl.PluralRules("uk").select(n)
+  return `${n} ${c === "one" ? one : c === "few" ? few : many}`
 }
 
-/** "last night" once the date has rolled over, "tonight" before it has */
+function ago(from: Date, to: Date): string {
+  const { h, m } = duration(to.getTime() - from.getTime())
+  if (h === 0 && m < 2) return "щойно"
+  if (h === 0) return `${count(m, ["хвилину", "хвилини", "хвилин"])} тому`
+  if (h === 1) return "годину тому"
+  return `${count(h, ["годину", "години", "годин"])} тому`
+}
+
+/** "минулої ночі" once the date has rolled over, "сьогодні" before it has */
 function whichNight(kickedAt: Date, now: Date): string {
   const sameDay = kickedAt.toDateString() === now.toDateString()
   // a kick at 01:00 belongs to the previous evening
   if (kickedAt.getHours() < 5)
-    return phaseOf(now) === "night" ? "tonight" : "last night"
-  return sameDay ? "tonight" : "last night"
+    return phaseOf(now) === "night" ? "сьогодні" : "минулої ночі"
+  return sameDay ? "сьогодні" : "минулої ночі"
 }
 
 const mmss = (s: number) => {
@@ -71,84 +76,86 @@ const mmss = (s: number) => {
 // Pillowcase tints; one per note.
 const PAPERS = ["lavender", "mist", "sage", "rose"] as const
 
+// Ukrainian, written to her. The sender's own voice avoids gendered past
+// tense ("я поставив/поставила") so the note reads right from anyone.
 const OPEN = {
   night: [
-    "It's {time}. Bed.",
-    "Okay, that's enough YouTube for one night.",
-    "You were doing the slow blink again, so I paused it.",
-    "This is an intervention. It's {time} and you're going to sleep.",
-    "I've confiscated the remote. Well, the tab.",
-    "Your eyelids filed a complaint, so I've ended the session.",
-    "Breaking news: local girl still awake at {time}. Not anymore.",
-    "I know you said one more. That was three more ago.",
-    "Lights out. I'm pulling rank as room owner.",
+    "Уже {time}. У ліжко.",
+    "Все, ютубу на сьогодні досить.",
+    "Бачу, очі вже злипаються. Ставлю на паузу.",
+    "Так, стоп. Уже {time}, і ти йдеш спати.",
+    "Пульт конфісковано. Ну, вкладку.",
+    "Твої повіки подали скаргу, тож сеанс завершено.",
+    "Терміново: о {time} одна дівчина досі не спала. Тепер спить.",
+    "Знаю, ти казала «ще одне». Це було три відео тому.",
+    "Відбій. Це наказ адміна кімнати.",
   ],
   morning: [
-    "Good morning, sleepyhead.",
-    "Morning. You made it through the night.",
-    "Hi. I hope you slept like a rock.",
-    "Morning. I sent you to bed at {time}, and look at you now, all rested.",
-    "Good morning. This note waited up all night for you.",
-    "Rise and shine. Or just rise. Shining can wait for coffee.",
-    "Morning, you. The internet is exactly where you left it.",
-    "Good morning. Your pillow says you were great company.",
+    "Доброго ранку, соню.",
+    "Доброго ранку. Ось ти й прокинулася.",
+    "Привіт. Сподіваюся, ти спала як убита.",
+    "О {time} був відбій, а тепер глянь, яка ти виспана.",
+    "Доброго ранку. Ця записка чекала на тебе всю ніч.",
+    "Прокидайся. Сяяти можна й після кави.",
+    "Привіт, сонце. Інтернет нікуди не подівся.",
+    "Доброго ранку. Подушка каже, що з тобою було дуже затишно.",
   ],
   afternoon: [
-    "Good afternoon, sleepyhead. You must have needed that.",
-    "Afternoon already? Look at you, resting.",
-    "Hello, champion of sleeping in.",
-    "Good afternoon. I'll pretend this is morning if you will.",
+    "Добрий день, соню. Видно, тобі це було треба.",
+    "Уже обід? Оце ти відпочила.",
+    "Привіт, чемпіонко з пізніх підйомів.",
+    "Добрий день. Давай вдамо, що зараз ранок.",
   ],
 }
 const VIDEO = [
-  "I stopped {video} at {at}. It'll wait for you.",
-  "{video} is paused at {at}, right where you left it.",
-  "We got as far as {at} in {video}. The rest is tonight's problem.",
-  "{video} is frozen at {at}. No spoilers until you're back.",
-  "I bookmarked {video} at {at}, so neither of us can watch ahead. I promise.",
+  "Відео {video} стоїть на {at}. Воно нікуди не втече.",
+  "Пауза на {at} у {video}, саме там, де ти зупинилася.",
+  "Ми додивилися {video} до {at}. Решту залишимо на вечір.",
+  "Відео {video} завмерло на {at}. Жодних спойлерів, доки ти не повернешся.",
+  "{video} лишається на {at}. Без тебе далі не дивлюся, обіцяю.",
 ]
 const NO_VIDEO = [
-  "The queue's saved. Nothing will autoplay while you're gone.",
-  "I turned it off before one more video could turn into four.",
-  "The room is quiet now. It'll keep our spot.",
-  "Nothing's playing, which means nothing is more important than sleep.",
+  "Черга збережена. Поки тебе немає, нічого само не ввімкнеться.",
+  "Вимикаю, поки одне відео не перетворилося на чотири.",
+  "У кімнаті тепер тихо. Вона нас дочекається.",
+  "Нічого не грає, а отже, немає нічого важливішого за сон.",
 ]
 const TENDER = [
-  "Watching things with you is my favourite part of the day, even through a screen.",
-  "Thanks for staying up with me. Now please stop doing that.",
-  "I like that our days end in the same place, even when we don't.",
-  "You're very cute when you insist you're not tired.",
-  "Every video is better with you laughing at it a second before I do.",
-  "I'd rather watch you fall asleep mid-sentence than finish any video.",
-  "Somewhere between the ads and the endings, you became my favourite person to do nothing with.",
-  "Distance is just a really long buffering screen. We'll get there.",
-  "You're the only person I'd let pick the next video. Mostly.",
-  "I hope you dream about something better than whatever we were watching.",
-  "Same frame, same time, different pillows. For now.",
+  "Найбільше за день я люблю дивитися щось разом із тобою, навіть через екран.",
+  "Дякую, що не спиш разом зі мною. А тепер, будь ласка, припини.",
+  "Мені подобається, що навіть на відстані ми закінчуємо день разом.",
+  "Ти дуже мила, коли запевняєш, що зовсім не втомилася.",
+  "Кожне відео краще, коли ти смієшся з нього на секунду раніше за мене.",
+  "Дивитися, як ти засинаєш посеред речення, краще за будь-який фінал.",
+  "Десь між рекламою і титрами ти стала людиною, з якою мені найкраще нічого не робити.",
+  "Відстань схожа на дуже довге завантаження. Ми дочекаємося.",
+  "Тільки тобі можна обирати наступне відео. Ну, майже завжди.",
+  "Нехай тобі насниться щось краще, ніж те, що ми дивилися.",
+  "Той самий кадр, той самий час, різні подушки. Поки що.",
 ]
 const CLOSE = {
   night: [
-    "Sleep well. I'll be the first message you see.",
-    "Phone down, eyes closed. See you in the morning.",
-    "Goodnight. Blanket all the way up, please.",
-    "Dream of something nice. Me, ideally.",
-    "Off you go. I'll keep the room warm.",
+    "Солодких снів. Зранку на тебе вже чекатиме моє повідомлення.",
+    "Телефон убік, очі заплющ. Побачимося зранку.",
+    "Надобраніч. Ковдру натягни до самого носа, будь ласка.",
+    "Нехай насниться щось гарне. Бажано я.",
+    "Лягай. Я поруч, хоч і на відстані.",
   ],
   day: [
-    "Drink some water before you open anything else.",
-    "Text me when you're up. I want to hear how you slept.",
-    "Breakfast first, YouTube later. Those are the rules now.",
-    "Have a good day. Tonight, same room?",
-    "Stretch, smile, then text me. In that order.",
+    "Спершу випий води, а вже потім відкривай щось інше.",
+    "Напиши, як прокинешся. Хочу знати, як ти спала.",
+    "Спочатку сніданок, ютуб потім. Тепер такі правила.",
+    "Гарного дня. Увечері знову сюди?",
+    "Потягнись, усміхнись, а тоді напиши мені. Саме в такому порядку.",
   ],
 }
 const SIGN = [
-  "Me",
-  "Yours",
-  "Still awake, unfortunately",
-  "Your favourite room owner",
-  "The one who kicked you, lovingly",
-  "Yours, with the remote",
+  "Я",
+  "Твоя людина",
+  "Досі не сплю, на жаль",
+  "З любов'ю, адмін кімнати",
+  "Людина, яка ніжно тебе вигнала",
+  "З пультом у руці і з любов'ю",
 ]
 
 /** a hand-drawn-looking polyline: points nudged by noise, drawn twice */
@@ -256,10 +263,10 @@ export default function Goodnight(props: { seed: number; time: number }) {
   ])
 
   return (
-    <div class="gn-note" data-paper={paper}>
+    <div class="gn-note" data-paper={paper} lang="uk">
       <article class="gn-note-sheet">
         <p class="gn-note-meta">
-          Left at {clock(kickedAt)} {whichNight(kickedAt, now())}
+          Написано о {clock(kickedAt)} {whichNight(kickedAt, now())}
           {phase() === "night" ? "" : `, ${ago(kickedAt, now())}`}
         </p>
         <For each={lines().map((l, i) => ({ l, i }))}>
@@ -285,7 +292,7 @@ export default function Goodnight(props: { seed: number; time: number }) {
           type="button"
           onClick={() => session.rejoin()}
         >
-          Rejoin
+          Повернутися
         </button>
       </article>
     </div>
