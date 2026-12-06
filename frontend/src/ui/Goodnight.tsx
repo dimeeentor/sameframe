@@ -255,7 +255,7 @@ export default function Goodnight(props: { seed: number; time: number }) {
     open[phase()].replace("{time}", clock(kickedAt)),
     videoId
       ? video
-          .replace("{video}", `\u201c${titleOf(videoId)}\u201d`)
+          .replace("{video}", `«${titleOf(videoId)}»`)
           .replace("{at}", mmss(props.time))
       : noVideo,
     tender,
