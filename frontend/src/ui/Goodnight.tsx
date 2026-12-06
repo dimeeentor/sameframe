@@ -37,6 +37,8 @@ const clock = (d: Date) =>
     minute: "2-digit",
     hour12: false,
   })
+// "об одинадцятій", but "о будь-якій іншій"
+const at = (d: Date) => `${d.getHours() === 11 ? "об" : "о"} ${clock(d)}`
 
 function duration(ms: number): { h: number; m: number } {
   const mins = Math.max(0, Math.round(ms / 60000))
@@ -86,7 +88,7 @@ const OPEN = {
     "Так, стоп. Уже {time}, і ти йдеш спати.",
     "Пульт конфісковано. Ну, вкладку.",
     "Твої повіки подали скаргу, тож сеанс завершено.",
-    "Терміново: о {time} одна дівчина досі не спала. Тепер спить.",
+    "Терміново: {when} одна дівчина досі не спала. Тепер спить.",
     "Знаю, ти казала «ще одне». Це було три відео тому.",
     "Відбій. Це наказ адміна кімнати.",
   ],
@@ -94,7 +96,7 @@ const OPEN = {
     "Доброго ранку, соню.",
     "Доброго ранку. Ось ти й прокинулася.",
     "Привіт. Сподіваюся, ти спала як убита.",
-    "О {time} був відбій, а тепер глянь, яка ти виспана.",
+    "Відбій був {when}, а тепер глянь, яка ти виспана.",
     "Доброго ранку. Ця записка чекала на тебе всю ніч.",
     "Прокидайся. Сяяти можна й після кави.",
     "Привіт, сонце. Інтернет нікуди не подівся.",
@@ -252,7 +254,9 @@ export default function Goodnight(props: { seed: number; time: number }) {
 
   const phase = createMemo(() => phaseOf(now()))
   const lines = createMemo(() => [
-    open[phase()].replace("{time}", clock(kickedAt)),
+    open[phase()]
+      .replace("{time}", clock(kickedAt))
+      .replace("{when}", at(kickedAt)),
     videoId
       ? video
           .replace("{video}", `«${titleOf(videoId)}»`)
@@ -266,7 +270,7 @@ export default function Goodnight(props: { seed: number; time: number }) {
     <div class="gn-note" data-paper={paper} lang="uk">
       <article class="gn-note-sheet">
         <p class="gn-note-meta">
-          Написано о {clock(kickedAt)} {whichNight(kickedAt, now())}
+          Написано {at(kickedAt)} {whichNight(kickedAt, now())}
           {phase() === "night" ? "" : `, ${ago(kickedAt, now())}`}
         </p>
         <For each={lines().map((l, i) => ({ l, i }))}>
