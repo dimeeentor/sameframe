@@ -2,10 +2,6 @@ import { createMemo, createSignal, For, onCleanup } from "solid-js"
 import { session, view } from "../state/session"
 import { titleOf } from "../state/titles"
 
-// The page a viewer sees after being sent to bed. Everything that varies comes
-// from the seed the sender picked, and the wording follows the clock, so the
-// note left at night says good morning when she opens the laptop.
-
 type Phase = "night" | "morning" | "afternoon"
 type Rng = () => number
 
@@ -58,7 +54,6 @@ function ago(from: Date, to: Date): string {
   return `${count(h, ["годину", "години", "годин"])} тому`
 }
 
-/** "минулої ночі" once the date has rolled over, "сьогодні" before it has */
 function whichNight(kickedAt: Date, now: Date): string {
   const sameDay = kickedAt.toDateString() === now.toDateString()
   // a kick at 01:00 belongs to the previous evening
@@ -75,11 +70,8 @@ const mmss = (s: number) => {
   return `${h ? h + ":" : ""}${mm}:${String(sec).padStart(2, "0")}`
 }
 
-// Pillowcase tints; one per note.
 const PAPERS = ["lavender", "mist", "sage", "rose"] as const
 
-// Ukrainian, written to her. The sender's own voice avoids gendered past
-// tense ("я поставив/поставила") so the note reads right from anyone.
 const OPEN = {
   night: [
     "Уже {time}. У ліжко.",
@@ -156,11 +148,10 @@ const SIGN = [
   "Твоя людина",
   "Досі не сплю, на жаль",
   "З любов'ю, адмін кімнати",
-  "Людина, яка ніжно тебе вигнала",
+  "Людина, яка тихеньно тебе вигнала",
   "З пультом у руці і з любов'ю",
 ]
 
-/** a hand-drawn-looking polyline: points nudged by noise, drawn twice */
 function wobble(r: Rng, pts: [number, number][], j = 1.6): string {
   return pts
     .map(
