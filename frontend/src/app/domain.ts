@@ -2,13 +2,16 @@
 
 import {
   type ClientInfo,
+  REACTIONS,
+  type Reaction,
   ROOM_CODE_RE,
   type RoomCode,
   VIDEO_ID_RE,
   type VideoId,
 } from "../../../shared/messages.ts"
 
-export type { RoomCode, VideoId }
+export { REACTIONS }
+export type { Reaction, RoomCode, VideoId }
 
 export type Viewer = Readonly<ClientInfo>
 

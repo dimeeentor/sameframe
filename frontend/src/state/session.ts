@@ -4,7 +4,12 @@ import { createSession } from "../app/session.ts"
 import { createTransport } from "../app/transport.ts"
 import { createPlayer } from "../app/player.ts"
 import { parseRoomCode } from "../app/domain.ts"
-import type { RoomCode, SyncSnapshot, VideoId } from "../app/domain.ts"
+import type {
+  Reaction,
+  RoomCode,
+  SyncSnapshot,
+  VideoId,
+} from "../app/domain.ts"
 
 const ownerKey = (code: string) => `sameframe:owner:${code}`
 const getToken = (code: string | null): string | null => {
@@ -105,6 +110,8 @@ async function ensureRoomCode(): Promise<RoomCode | null> {
 }
 
 let _session: ReturnType<typeof createSession> | null = null
+// lives outside the session so listeners survive a rejoin's fresh session
+const reactSubs = new Set<(emoji: Reaction, from: string) => void>()
 let _code: RoomCode | null = getRoomFromUrl()
 
 type Session = ReturnType<typeof createSession>
@@ -186,6 +193,7 @@ function startSession(code: RoomCode) {
       } catch {}
     }
   })
+  _session.onReaction((e, from) => reactSubs.forEach((cb) => cb(e, from)))
   _session.start()
 }
 
@@ -233,6 +241,13 @@ export const session = {
   },
   kick(clientId: string, goodnight?: number) {
     whenReady((s) => s.kick(clientId, goodnight))
+  },
+  react(emoji: Reaction) {
+    whenReady((s) => s.react(emoji))
+  },
+  onReaction(cb: (emoji: Reaction, from: string) => void) {
+    reactSubs.add(cb)
+    return () => void reactSubs.delete(cb)
   },
   ownerLink(): string | null {
     const token = getToken(_code)

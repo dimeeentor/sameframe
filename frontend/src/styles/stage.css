@@ -255,7 +255,7 @@
   }
 }
 
-.now {
+.strip {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -263,7 +263,7 @@
   padding-inline: 4px;
 }
 
-.now-state {
+.strip-state {
   display: grid;
   width: 18px;
   height: 18px;
@@ -272,19 +272,19 @@
   color: var(--muted);
 }
 
-.now-state .icon {
+.strip-state .icon {
   width: 14px;
   height: 14px;
 }
 
-.now-title-cell {
+.strip-title-cell {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   flex: 1;
   min-width: 0;
 }
 
-.now-title {
+.strip-title {
   grid-area: 1 / 1;
   overflow: clip;
   font-size: 15px;
@@ -294,7 +294,7 @@
   white-space: nowrap;
 }
 
-.now-pos {
+.strip-pos {
   flex-shrink: 0;
   color: var(--ink-2);
   font-family: var(--font-mono);
@@ -302,7 +302,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.now-pos i {
+.strip-pos i {
   margin-inline: 3px;
   color: var(--muted);
   font-style: normal;

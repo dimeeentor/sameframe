@@ -2,6 +2,7 @@ import { Match, onSettled, Show, Switch } from "solid-js"
 import { chooseResume, resumeCode, session, view } from "../state/session"
 import { titleOf } from "../state/titles"
 import Icon from "./Icon"
+import { ReactionLayer, ReactionTray } from "./Reactions"
 import { Transition } from "./Transition"
 import { fade, replayOn, swap } from "./motion"
 
@@ -28,6 +29,10 @@ export default function Player(props: { onheight?: (px: number) => void }) {
       <div class="frame">
         <div class={["player-wrap", { dimmed: !view.joined }]}>
           <div ref={(el) => session.attachPlayer(el)} id="player"></div>
+
+          <Show when={view.joined && view.videoId}>
+            <ReactionLayer />
+          </Show>
 
           {/* one persistent placeholder so the leader keeps sweeping while only the copy swaps */}
           <Transition
@@ -102,9 +107,9 @@ export default function Player(props: { onheight?: (px: number) => void }) {
       >
         <Show when={view.videoId}>
           {(id) => (
-            <div class="now">
+            <div class="strip">
               <span
-                class="now-state"
+                class="strip-state"
                 title={view.isPlaying ? "Playing" : "Paused"}
               >
                 <Show
@@ -119,20 +124,23 @@ export default function Player(props: { onheight?: (px: number) => void }) {
                   </span>
                 </Show>
               </span>
-              <span class="now-title-cell">
-                <span class="now-title" ref={replayOn(id, swap)}>
+              <span class="strip-title-cell">
+                <span class="strip-title" ref={replayOn(id, swap)}>
                   {titleOf(id())}
                 </span>
               </span>
               <Show when={view.queueIndex >= 0}>
                 <span
-                  class="now-pos"
+                  class="strip-pos"
                   aria-label={`Video ${view.queueIndex + 1} of ${view.queue.length}`}
                 >
                   {pad(view.queueIndex + 1)}
                   <i>/</i>
                   {pad(view.queue.length)}
                 </span>
+              </Show>
+              <Show when={view.joined}>
+                <ReactionTray />
               </Show>
             </div>
           )}

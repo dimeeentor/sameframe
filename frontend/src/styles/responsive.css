@@ -65,13 +65,13 @@
     box-shadow: none;
   }
 
-  .app .now {
+  .app .strip {
     min-height: 46px;
     padding-inline: 16px;
     border-block-end: 1px solid var(--line);
   }
 
-  .app .now-title {
+  .app .strip-title {
     font-size: 14px;
   }
 

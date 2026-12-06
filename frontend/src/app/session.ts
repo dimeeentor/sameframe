@@ -8,6 +8,7 @@
 import {
   composeShareUrl,
   type ConnectionStatus,
+  type Reaction,
   type RoomCode,
   type SyncSnapshot,
   type Viewer,
@@ -48,6 +49,8 @@ export type Session = {
   seekBy(delta: number): void
   toggleFullscreen(): void
   kick(clientId: string, goodnight?: number): void
+  react(emoji: Reaction): void
+  onReaction(cb: (emoji: Reaction, from: string) => void): () => void
 }
 
 type SessionState = {
@@ -97,6 +100,7 @@ export function createSession(
     goodnight: null,
   }
   const subs = new Set<(snap: SyncSnapshot) => void>()
+  const reactSubs = new Set<(emoji: Reaction, from: string) => void>()
   const timers: ReturnType<typeof setInterval>[] = []
   // a load that should end up paused is muted-autoplaying; this holds the time
   // to pause and seek to once it actually starts playing
@@ -362,6 +366,9 @@ export function createSession(
       case "kicked":
         onKicked(m.goodnight)
         return
+      case "react":
+        reactSubs.forEach((cb) => cb(m.emoji, m.from))
+        return
       case "ack":
         break
       default: {
@@ -546,6 +553,10 @@ export function createSession(
     send({ type: "kick", clientId, goodnight })
   }
 
+  function react(emoji: Reaction) {
+    send({ type: "react", emoji })
+  }
+
   // --- commands: optimistic state + suppression + transport.send ---
 
   function join() {
@@ -696,5 +707,10 @@ export function createSession(
     seekBy,
     toggleFullscreen,
     kick,
+    react,
+    onReaction(cb) {
+      reactSubs.add(cb)
+      return () => reactSubs.delete(cb)
+    },
   }
 }

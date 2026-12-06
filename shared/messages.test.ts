@@ -15,3 +15,18 @@ test("kick carries a goodnight seed only when it's a uint32", () => {
   })
   expect(parseServerMsg({ type: "kicked" })).toEqual({ type: "kicked" })
 })
+
+test("react accepts only the fixed emoji set", () => {
+  expect(parseClientMsg({ type: "react", emoji: "😂" })).toEqual({
+    type: "react",
+    emoji: "😂",
+  })
+  for (const bad of ["hi", "🍆", "", null]) {
+    expect(parseClientMsg({ type: "react", emoji: bad })).toBeNull()
+    expect(parseServerMsg({ type: "react", emoji: bad, from: "x" })).toBeNull()
+  }
+  expect(
+    parseServerMsg({ type: "react", emoji: "🔥", from: "iPhone" }),
+  ).toEqual({ type: "react", emoji: "🔥", from: "iPhone" })
+  expect(parseServerMsg({ type: "react", emoji: "🔥" })).toBeNull()
+})

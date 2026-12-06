@@ -243,6 +243,16 @@ export class RoomDurableObject extends DurableObject<Env> {
       return
     }
 
+    // relayed, never stored: a reaction only matters to whoever is watching now
+    if (msg.type === "react") {
+      const me = ws.deserializeAttachment() as SocketMeta | null
+      this.broadcast(
+        { type: "react", emoji: msg.emoji, from: me?.label ?? "Viewer" },
+        ws,
+      )
+      return
+    }
+
     const state = this.getState()
     if (!state) return
 

@@ -31,8 +31,17 @@ export type ClientInfo = {
   isYou: boolean
 }
 
+/** The only emoji a viewer can send, so a reaction can't carry arbitrary text. */
+export const REACTIONS = ["😂", "🥰", "😮", "😭", "🔥", "👀"] as const
+export type Reaction = (typeof REACTIONS)[number]
+
+function asReaction(v: unknown): Reaction | null {
+  return REACTIONS.includes(v as Reaction) ? (v as Reaction) : null
+}
+
 export type ServerMsg =
   | { type: "clients"; count: number; clients: ClientInfo[] }
+  | { type: "react"; emoji: Reaction; from: string }
   | { type: "kicked"; goodnight?: number }
   | {
       type: "load"
@@ -75,6 +84,7 @@ export type ClientMsg =
   | { type: "ended"; videoId: VideoId; currentTime?: number }
   | { type: "sync_request" }
   | { type: "kick"; clientId: string; goodnight?: number }
+  | { type: "react"; emoji: Reaction }
 
 function asId(v: unknown): VideoId | null {
   return typeof v === "string" && VIDEO_ID_RE.test(v) ? (v as VideoId) : null
@@ -138,6 +148,12 @@ export function parseServerMsg(raw: unknown): ServerMsg | null {
         : null
     case "kicked":
       return { type: "kicked", ...optSeed(m.goodnight) }
+    case "react": {
+      const emoji = asReaction(m.emoji)
+      return emoji && typeof m.from === "string"
+        ? { type: "react", emoji, from: m.from.slice(0, 40) }
+        : null
+    }
     case "load": {
       const videoId = asId(m.videoId)
       if (!videoId) return null
@@ -254,6 +270,10 @@ export function parseClientMsg(raw: unknown): ClientMsg | null {
       return typeof m.clientId === "string" && CLIENT_ID_RE.test(m.clientId)
         ? { type: "kick", clientId: m.clientId, ...optSeed(m.goodnight) }
         : null
+    case "react": {
+      const emoji = asReaction(m.emoji)
+      return emoji ? { type: "react", emoji } : null
+    }
     default:
       return null
   }

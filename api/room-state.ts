@@ -63,7 +63,7 @@ export function getSyncPayload(s: RoomState): ServerMsg {
 /** Everything a client can command that mutates room state. */
 export type ClientCommand = Exclude<
   ClientMsg,
-  { type: "sync_request" | "kick" }
+  { type: "sync_request" | "kick" | "react" }
 >
 
 /** Outgoing message from a transition: broadcast to the room (optionally not
