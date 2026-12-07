@@ -6,6 +6,7 @@ import Header from "./Header"
 import Player from "./Player"
 import Panel, { type PanelApi } from "./Panel"
 import Goodnight from "./Goodnight"
+import { setTheater, theater } from "./Theater"
 
 export default function App() {
   let panel: PanelApi | undefined
@@ -40,6 +41,13 @@ export default function App() {
     } else if (e.key === "ArrowRight") {
       e.preventDefault()
       session.seekBy(5)
+    } else if (e.key.toLowerCase() === "t") {
+      if (!view.joined || !view.videoId) return
+      e.preventDefault()
+      setTheater(!theater())
+    } else if (e.key === "Escape" && theater()) {
+      // only reached outside fullscreen; there the browser takes Esc
+      setTheater(false)
     } else if (e.key.toLowerCase() === "f") {
       if (!view.videoId) return
       e.preventDefault()
