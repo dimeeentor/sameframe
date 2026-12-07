@@ -14,7 +14,6 @@ const PATHS = {
   arrow: "M5 12h14M13 6l6 6-6 6",
   theater:
     "M3.5 6.5A1.5 1.5 0 0 1 5 5h14a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5ZM7.5 10.5v-2h2.5M16.5 10.5v-2H14M7.5 13.5v2h2.5M16.5 13.5v2H14",
-  play: "M8 5.5v13l10.5-6.5Z",
 } as const
 
 export type IconName = keyof typeof PATHS

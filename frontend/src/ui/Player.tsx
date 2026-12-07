@@ -10,7 +10,7 @@ import { chooseResume, resumeCode, session, view } from "../state/session"
 import { titleOf } from "../state/titles"
 import Icon from "./Icon"
 import { ReactionLayer, ReactionTray } from "./Reactions"
-import { Intermission, setTheater, theater } from "./Theater"
+import { setTheater, theater } from "./Theater"
 import { Transition } from "./Transition"
 import { fade, replayOn, swap } from "./motion"
 
@@ -50,7 +50,6 @@ export default function Player(props: { onheight?: (px: number) => void }) {
 
           <Show when={view.joined && view.videoId}>
             <ReactionLayer />
-            <Intermission />
           </Show>
 
           {/* one persistent placeholder so the leader keeps sweeping while only the copy swaps */}
