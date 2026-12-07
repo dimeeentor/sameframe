@@ -3,7 +3,7 @@ import { createSignal, createStore, flush, reconcile } from "solid-js"
 import { createSession } from "../app/session.ts"
 import { createTransport } from "../app/transport.ts"
 import { createPlayer } from "../app/player.ts"
-import { parseRoomCode } from "../app/domain.ts"
+import { composeShareUrl, parseRoomCode } from "../app/domain.ts"
 import type {
   Reaction,
   RoomCode,
@@ -39,6 +39,32 @@ function claimFromHash() {
   history.replaceState(null, "", location.pathname + location.search)
 }
 claimFromHash()
+
+// The room code is taken out of the URL so browser history only ever learns the
+// bare origin. This tab's room is kept in sessionStorage so a reload stays put.
+const TAB_ROOM_KEY = "sameframe:tabRoom"
+const setTabRoom = (code: RoomCode | null) => {
+  try {
+    if (code) sessionStorage.setItem(TAB_ROOM_KEY, code)
+    else sessionStorage.removeItem(TAB_ROOM_KEY)
+  } catch {}
+}
+function takeInitialRoom(): RoomCode | null {
+  const fromUrl = getRoomFromUrl()
+  if (location.search) history.replaceState(null, "", location.pathname)
+  if (fromUrl) return fromUrl
+  // only a reload returns to the tab's room; typing the bare URL offers resume
+  const nav = performance.getEntriesByType("navigation")[0] as
+    | PerformanceNavigationTiming
+    | undefined
+  if (nav?.type !== "reload") return null
+  try {
+    return parseRoomCode(sessionStorage.getItem(TAB_ROOM_KEY) ?? "")
+  } catch {
+    return null
+  }
+}
+const initialRoom = takeInitialRoom()
 
 // The room itself (queue, video, position) lives server-side for 3 days, so the
 // only thing worth remembering locally is which room we were in.
@@ -79,17 +105,19 @@ export const [notFoundCode, setNotFoundCode] = createSignal<RoomCode | null>(
 )
 
 async function ensureRoomCode(): Promise<RoomCode | null> {
-  const existing = getRoomFromUrl()
+  const existing = initialRoom
   if (existing) {
     const res = await fetch(`/api/rooms/${existing}`).catch(() => null)
     if (res?.status === 404) {
+      setTabRoom(null)
       setNotFoundCode(existing)
       return null
     }
+    setTabRoom(existing)
     return existing
   }
 
-  // no ?room=: offer the previous room, else create one. Either way rewrite the URL
+  // no room yet: offer the previous room, else create one
   let code = await findResumable()
   if (code) {
     setResumeCode(code)
@@ -103,16 +131,14 @@ async function ensureRoomCode(): Promise<RoomCode | null> {
     if (!code) throw new Error("invalid room code from server")
     if (data.ownerToken) saveToken(code, data.ownerToken)
   }
-  const url = new URL(location.href)
-  url.searchParams.set("room", code)
-  history.replaceState(null, "", url.toString())
+  setTabRoom(code)
   return code
 }
 
 let _session: ReturnType<typeof createSession> | null = null
 // lives outside the session so listeners survive a rejoin's fresh session
 const reactSubs = new Set<(emoji: Reaction, from: string) => void>()
-let _code: RoomCode | null = getRoomFromUrl()
+let _code: RoomCode | null = initialRoom
 
 type Session = ReturnType<typeof createSession>
 
@@ -133,7 +159,7 @@ export const [view, setView] = createStore<SyncSnapshot>({
   queueIndex: -1,
   isPlaying: false,
   playbackRate: 1,
-  shareUrl: location.href,
+  shareUrl: composeShareUrl(initialRoom),
   viewerCount: 0,
   connection: "connecting",
   roomCode: null,
