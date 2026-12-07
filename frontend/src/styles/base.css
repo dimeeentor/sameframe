@@ -31,8 +31,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Projector light spilling from above, and film grain over everything.
-   Both static: painted once, never animated. */
 @media (min-width: 640px) {
   body::before {
     content: "";
@@ -41,7 +39,7 @@ body {
     inset: 0;
     pointer-events: none;
     background: radial-gradient(
-      60rem 28rem at 50% -8rem,
+      70rem 12rem at 50% 50%,
       color-mix(in oklch, var(--accent) 9%, transparent),
       transparent 70%
     );
