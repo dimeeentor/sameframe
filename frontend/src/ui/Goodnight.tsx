@@ -216,21 +216,25 @@ function doodle(r: Rng): string[] {
 }
 
 export default function Goodnight(props: { seed: number; time: number }) {
-  const r = rng(props.seed)
-  const paper = pick(r, PAPERS)
-  const open = {
-    night: pick(r, OPEN.night),
-    morning: pick(r, OPEN.morning),
-    afternoon: pick(r, OPEN.afternoon),
-  }
-  const video = pick(r, VIDEO)
-  const noVideo = pick(r, NO_VIDEO)
-  const tender = pick(r, TENDER)
-  const close = { night: pick(r, CLOSE.night), day: pick(r, CLOSE.day) }
-  const sign = pick(r, SIGN)
-  const sketch = doodle(r)
-  const tilt = between(r, -8, 8)
-  const videoId = view.videoId
+  // draws stay in this order so a seed always writes the same note
+  const note = createMemo(() => {
+    const r = rng(props.seed)
+    return {
+      paper: pick(r, PAPERS),
+      open: {
+        night: pick(r, OPEN.night),
+        morning: pick(r, OPEN.morning),
+        afternoon: pick(r, OPEN.afternoon),
+      },
+      video: pick(r, VIDEO),
+      noVideo: pick(r, NO_VIDEO),
+      tender: pick(r, TENDER),
+      close: { night: pick(r, CLOSE.night), day: pick(r, CLOSE.day) },
+      sign: pick(r, SIGN),
+      sketch: doodle(r),
+      tilt: between(r, -8, 8),
+    }
+  })
 
   const kickedAt = new Date()
   const [now, setNow] = createSignal(kickedAt)
@@ -244,21 +248,25 @@ export default function Goodnight(props: { seed: number; time: number }) {
   })
 
   const phase = createMemo(() => phaseOf(now()))
-  const lines = createMemo(() => [
-    open[phase()]
-      .replace("{time}", clock(kickedAt))
-      .replace("{when}", at(kickedAt)),
-    videoId
-      ? video
-          .replace("{video}", `«${titleOf(videoId)}»`)
-          .replace("{at}", mmss(props.time))
-      : noVideo,
-    tender,
-    phase() === "night" ? close.night : close.day,
-  ])
+  const lines = createMemo(() => {
+    const n = note()
+    const videoId = view.videoId
+    return [
+      n.open[phase()]
+        .replace("{time}", clock(kickedAt))
+        .replace("{when}", at(kickedAt)),
+      videoId
+        ? n.video
+            .replace("{video}", `«${titleOf(videoId)}»`)
+            .replace("{at}", mmss(props.time))
+        : n.noVideo,
+      n.tender,
+      phase() === "night" ? n.close.night : n.close.day,
+    ]
+  })
 
   return (
-    <div class="gn-note" data-paper={paper} lang="uk">
+    <div class="gn-note" data-paper={note().paper} lang="uk">
       <article class="gn-note-sheet">
         <p class="gn-note-meta">
           Написано {at(kickedAt)} {whichNight(kickedAt, now())}
@@ -272,15 +280,15 @@ export default function Goodnight(props: { seed: number; time: number }) {
           )}
         </For>
         <p class="gn-note-sign" style={{ "--i": 4 }}>
-          {sign}
+          {note().sign}
         </p>
         <svg
           class="gn-note-doodle"
           viewBox="0 0 100 100"
-          style={{ rotate: `${tilt}deg` }}
+          style={{ rotate: `${note().tilt}deg` }}
           aria-hidden="true"
         >
-          <For each={sketch}>{(d) => <path d={d} pathLength="1" />}</For>
+          <For each={note().sketch}>{(d) => <path d={d} pathLength="1" />}</For>
         </svg>
         <button
           class="gn-note-btn"

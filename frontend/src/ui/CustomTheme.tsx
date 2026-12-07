@@ -121,15 +121,21 @@ export default function CustomTheme() {
   ) {
     const v = e.currentTarget.valueAsNumber
     if (!Number.isFinite(v)) return
+    const next = clamp(Math.round(v), 0, 255)
+    // an unchanged store value won't rewrite the field, so show the clamp here
+    if (next !== v) e.currentTarget.value = String(next)
     const rgb = [...(which === "accent" ? accent() : page())] as Rgb
-    rgb[i] = clamp(Math.round(v), 0, 255)
+    rgb[i] = next
     const mode = theme()
     const isDark = dark()
 
     // Keep the simple controls, and the other mode's derived colour, in step.
     const o = rgbToOklch(rgb)
     edit((c) => {
-      c.exact[mode][which] = rgb
+      const exact = c.exact[mode]
+      const current = exact[which]
+      if (current) current[i] = next
+      else exact[which] = rgb
       if (which === "accent") {
         if (o.c > 0.01) moveHue(c, Math.round(o.h))
         c.chroma =
