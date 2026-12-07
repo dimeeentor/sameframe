@@ -1,8 +1,16 @@
-import { Match, onSettled, Show, Switch } from "solid-js"
+import {
+  createEffect,
+  Match,
+  onCleanup,
+  onSettled,
+  Show,
+  Switch,
+} from "solid-js"
 import { chooseResume, resumeCode, session, view } from "../state/session"
 import { titleOf } from "../state/titles"
 import Icon from "./Icon"
 import { ReactionLayer, ReactionTray } from "./Reactions"
+import { Intermission, setTheater, theater } from "./Theater"
 import { Transition } from "./Transition"
 import { fade, replayOn, swap } from "./motion"
 
@@ -21,9 +29,19 @@ export default function Player(props: { onheight?: (px: number) => void }) {
     return () => ro.disconnect()
   })
 
+  // the theater needs something to show; leaving the room or the video closes it
+  createEffect(
+    () => view.joined && !!view.videoId,
+    (ok) => void (ok || setTheater(false)),
+  )
+  onCleanup(() => setTheater(false))
+
   return (
     <div
-      class={["stage", { playing: view.isPlaying && !!view.videoId }]}
+      class={[
+        "stage",
+        { playing: view.isPlaying && !!view.videoId, theater: theater() },
+      ]}
       ref={(el) => (stage = el)}
     >
       <div class="frame">
@@ -32,6 +50,7 @@ export default function Player(props: { onheight?: (px: number) => void }) {
 
           <Show when={view.joined && view.videoId}>
             <ReactionLayer />
+            <Intermission />
           </Show>
 
           {/* one persistent placeholder so the leader keeps sweeping while only the copy swaps */}
@@ -141,6 +160,15 @@ export default function Player(props: { onheight?: (px: number) => void }) {
               </Show>
               <Show when={view.joined}>
                 <ReactionTray />
+                <button
+                  class="btn subtle theater-btn"
+                  type="button"
+                  title="Theater (T)"
+                  onClick={() => setTheater(true)}
+                >
+                  <Icon name="theater" />
+                  Theater
+                </button>
               </Show>
             </div>
           )}
