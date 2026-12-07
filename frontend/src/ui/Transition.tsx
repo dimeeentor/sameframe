@@ -21,7 +21,9 @@ export function Transition(props: {
   const el = children(() => props.children)
   return createSwitchTransition(() => el() as HTMLElement | undefined, {
     mode: "parallel",
-    onEnter: (el, done) => run(props.enter, el, done),
+    // called before the element is inserted; animating a detached element
+    // can stall with fill: backwards and leave it stuck at the first frame
+    onEnter: (el, done) => queueMicrotask(() => run(props.enter, el, done)),
     onExit: (el, done) => run(props.exit, el, done),
   }) as unknown as JSX.Element
 }
