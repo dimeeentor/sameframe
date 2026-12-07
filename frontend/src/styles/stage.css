@@ -259,7 +259,9 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 24px;
+  /* the reaction tray's height (32px emote + 3px padding + 1px border, ×2),
+     so the row doesn't grow when the tray appears on join */
+  min-height: 40px;
   padding-inline: 4px;
 }
 
