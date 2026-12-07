@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .a { fill: #c41f5f }
+    .a-s { stroke: #c41f5f; fill: none }
+    .i-s { stroke: #2a1d20; fill: none }
+    @media (prefers-color-scheme: dark) {
+      .a { fill: #ff699a }
+      .a-s { stroke: #ff699a }
+      .i-s { stroke: #f3e6e8 }
+    }
+  </style>
+  <clipPath id="c"><rect x="2.75" y="5.75" width="17.5" height="13.5" rx="3.5"/></clipPath>
+  <rect class="a" x="11.75" y="12.75" width="17.5" height="13.5" rx="3.5" clip-path="url(#c)"/>
+  <rect class="a-s" x="11.75" y="12.75" width="17.5" height="13.5" rx="3.5" stroke-width="2.5"/>
+  <rect class="i-s" x="2.75" y="5.75" width="17.5" height="13.5" rx="3.5" stroke-width="2.5"/>
+</svg>
